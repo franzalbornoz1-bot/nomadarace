@@ -138,3 +138,5 @@ El dominio técnico ijizlwmwcudqnhyxqito.supabase.co mostrado por Google corresp
 ## Separación de home público y home privado
 Instrucción aclarada por propietario: / conserva el home público existente. La bienvenida y los caminos Crear álbum/Cargar fotos pertenecen exclusivamente a /home-2/panel, después del login autorizado.
 Se agrega Acceso fotógrafos en cabecera pública de escritorio y menú móvil del proyecto dev, enlazando exactamente a https://nomada-race-dev.vercel.app/home-2/fotografo/login. Visible solo con NEXT_PUBLIC_PHOTOGRAPHER_PORTAL_ENABLED=true, configurada únicamente en nomada-race-dev. Sin cambios en contenido del home público, reglas de sesión ni despliegues del proyecto público.
+- Commit bfea7be publicado en develop. Despliegue dev dpl_G6JYiKed9XW5duqAQoaEkBLnizUX READY.
+- Navegador confirmó que / mantiene TU FOTO YA ESTÁ LISTA, Revive la carrera y enlaces Fotop. Acceso fotógrafos visible en cabecera; clic llevó exactamente a /home-2/fotografo/login con logo y Continuar con Google. Compilación completa correcta. Producción pública intacta.
