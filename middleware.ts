@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { portalClient } from "./lib/portal-auth";
+import { portalEnabled } from "./lib/portal-environment";
 
 export async function middleware(request: NextRequest) {
   if (request.nextUrl.hostname === "nomadarace.cl") {
@@ -10,7 +11,7 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (path === "/home-2" || path.startsWith("/home-2/")) {
     const headers = { "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet", "Cache-Control": "private, no-store, max-age=0", "Referrer-Policy": "no-referrer" };
-    if (process.env.NOMADA_PORTAL_ENABLED !== "true" || process.env.VERCEL_ENV === "production") {
+    if (!portalEnabled()) {
       return new NextResponse("Not Found", { status: 404, headers });
     }
     if (["/home-2", "/home-2/carga", "/home-2/fotografo"].includes(path)) {
@@ -39,7 +40,7 @@ export async function middleware(request: NextRequest) {
     return new NextResponse("Not Found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   const response = NextResponse.next();
-  if (process.env.VERCEL_ENV === "preview") response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  if (process.env.VERCEL_ENV === "preview" || process.env.NOMADA_APP_ENV === "development") response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   return response;
 }
 export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };

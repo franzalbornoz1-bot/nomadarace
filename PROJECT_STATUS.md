@@ -95,3 +95,12 @@ Herramientas: Git y Node comprobados; pnpm operativo; Supabase CLI ejecutada med
 Costos del anexo son estimaciones del propietario, no cotizaciones verificadas. Solo se verificó la cotización Supabase dev de $0/mes al crear el proyecto. Antes del lanzamiento: verificar plan/condiciones comerciales de Vercel (incluido Hobby), cuotas y facturación de Supabase/R2, costos de hosting/worker y comisiones Mercado Pago. No asumir costo cero de operación comercial. No se contrataron servicios pagados.
 
 Licencias: SDK Supabase instalado MIT. OCR, OpenCV, Pillow, Sharp, pesos preentrenados y reconocimiento facial se revisarán en sus versiones exactas antes de incorporarlos; no se considera aprobada una licencia comercial de modelo por la licencia del código del repositorio.
+
+## Ambiente principal actualizado por instrucción del propietario
+Se centraliza el trabajo en develop y en el proyecto independiente Vercel nomada-race-dev (prj_wHEWhcewrEBSpozgN1Y9PJheEe91). URL principal: https://nomada-race-dev.vercel.app/home-2. El sitio público nomada-race y main permanecen sin cambios.
+- Se integró el portal de feature/nomada-fotos-lab sobre develop, preservando los cambios recientes de develop al sitio público.
+- Variables configuradas solo en nomada-race-dev, con NOMADA_APP_ENV=development y Supabase ijizlwmwcudqnhyxqito. La ranura principal de ese proyecto lleva etiqueta Production en Vercel; es el sitio de desarrollo solicitado, no www.nomadarace.cl.
+- portalEnabled permite esa ranura solo con activación explícita, ambiente development e ID exacto del proyecto dev. El proyecto público en ranura production sigue bloqueado.
+- Noindex en todo el proyecto dev y robots.txt con disallow /. Autenticación Google y RLS continúan siendo la protección real del portal.
+- Site URL Supabase actualizado a https://nomada-race-dev.vercel.app. Retornos exactos nuevos para este dominio y nomada-race-dev-git-develop-nomada5.vercel.app; se conserva localhost y la URL lab histórica durante la transición.
+- El callback Google hacia Supabase no cambia, por lo que no hace falta crear otro Client Secret.
