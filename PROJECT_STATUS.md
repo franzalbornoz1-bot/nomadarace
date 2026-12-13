@@ -73,3 +73,25 @@ Sin despliegues, promociones, cambios de secretos, cambios de base de datos ni c
 - Recarga de la página de usuarios conservó la sesión y la autorización guardada.
 - Cerrar sesión funcionó. Navegación directa posterior a /home-2/panel/usuarios redirigió al login.
 - Pendiente login Google real de juegosfranz@gmail.com y validación de restricciones desde su sesión.
+- Commit d3dc714: Google solicita selección explícita de cuenta (prompt=select_account). TypeScript correcto. Corrige la reutilización automática de la cuenta del propietario al probar un segundo administrador.
+- Auditoría real confirma acciones session.login y member.saved; la autorización se realizó mediante el dashboard, sin editar Supabase manualmente.
+- Google Auth Platform permanece en modo Prueba. Se guardaron y verificaron ambos correos como usuarios de prueba: franzalbornoz1@gmail.com y juegosfranz@gmail.com. No se publicó la aplicación OAuth.
+
+## Anexo del propietario y arquitectura aceptada
+Estado vigente (prevalece sobre las notas históricas anteriores): propietario Google validado; segundo administrador autorizado en dashboard; inicio real y restricciones de la segunda cuenta pendientes. Preview d3dc714 READY.
+
+Intervenciones inmediatas ya comprobadas: acceso GitHub al repositorio y push de rama lab; acceso Vercel al proyecto existente y Preview; proyecto gratuito Supabase dev creado y migraciones verificadas; Google OAuth del propietario comprobado de extremo a extremo. No es necesario repetir estas autorizaciones mientras sigan vigentes.
+
+Intervenciones pendientes:
+- Google: completar en Chrome el ingreso privado de juegosfranz@gmail.com para validar su sesión de administrador. No solicitar contraseñas por chat.
+- BlueHosting (alta): identificar plan contratado, tipo de servidor, disco y transferencia, inodos, CPU/RAM, SSH, permisos de instalación, Python/Docker, procesos persistentes y políticas de almacenamiento masivo. Worker sujeto a esta validación.
+- Cloudflare (alta, cuando corresponda): cuenta y autorización R2. No se ha creado ni probado bucket. Originales privados, URLs firmadas y credenciales limitadas al bucket dev.
+- Mercado Pago Developers (posterior): autorización de aplicación y credenciales de prueba cuando llegue la fase comercial.
+
+Arquitectura propuesta: Vercel/Next.js + GitHub; Supabase PostgreSQL/Auth + Google; R2 para fotografías; BlueHosting para worker sujeto a capacidad; PaddleOCR/OpenCV para dorsales; Python/Pillow/Sharp para variantes; modelo facial comercialmente autorizado + pgvector solo en etapa futura; Mercado Pago para pagos posteriores.
+
+Herramientas: Git y Node comprobados; pnpm operativo; Supabase CLI ejecutada mediante npx. GitHub/Vercel se operan por conectores y Git. GitHub CLI y Vercel CLI no disponibles en PATH; Docker no detectado y Python sin intérprete operativo. Instalarlos solo al requerirse en su fase. VS Code opcional, sin comprobación ni instalación por ahora.
+
+Costos del anexo son estimaciones del propietario, no cotizaciones verificadas. Solo se verificó la cotización Supabase dev de $0/mes al crear el proyecto. Antes del lanzamiento: verificar plan/condiciones comerciales de Vercel (incluido Hobby), cuotas y facturación de Supabase/R2, costos de hosting/worker y comisiones Mercado Pago. No asumir costo cero de operación comercial. No se contrataron servicios pagados.
+
+Licencias: SDK Supabase instalado MIT. OCR, OpenCV, Pillow, Sharp, pesos preentrenados y reconocimiento facial se revisarán en sus versiones exactas antes de incorporarlos; no se considera aprobada una licencia comercial de modelo por la licencia del código del repositorio.
