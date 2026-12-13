@@ -155,3 +155,12 @@ Se agrega Acceso fotógrafos en cabecera pública de escritorio y menú móvil d
 - Prueba real en navegador: listado -> ficha -> editar descripción -> Guardando -> confirmación y ficha actualizada -> formulario recargado con dato persistido -> restauración del dato original -> preparación de carga del mismo álbum. Sin crear nuevos registros de prueba ni eliminar datos.
 - Navegador comprobó búsqueda sin resultados con enlace Limpiar y ficha inexistente con mensaje Álbum no disponible. Pestaña final en Mis álbumes.
 - Asesor Supabase no mostró nuevas incidencias de esquema; sigue el aviso previo de protección de contraseñas filtradas en Auth (documentado anteriormente).
+
+## Sección Álbumes y vista interna
+- Navegación y listado renombrados a Álbumes para hacer explícita la sección de todas las coberturas creadas.
+- Cada álbum tiene vista interna con navegación Datos del álbum / Fotografías, cabecera con nombre, fecha y hora, y estado privado/borrador.
+- Nombre, fecha, hora de inicio, ubicación y descripción editables. Hora opcional HH:mm, local del evento en Chile, guardada como time sin convertir a UTC; visible en lista, ficha y preparación de carga.
+- Migración dev 20261213213120 agrega event_time con límite menor que 24:00 y permiso de edición de esa columna para miembros activos bajo RLS existente.
+- Fotografías contiene acceso a Cargar fotos y estado de integración pendiente. No hay botones de eliminación simulada: originales solo superadmin según requisitos; administración de archivos y confirmación de eliminación se habilitarán tras conectar almacenamiento privado.
+- Pruebas SQL en transacción revertida: hora creada y editada por admin; 24:00 rechazada. Validación cliente/servidor: 00:00 y 23:59 válidas; 24:00, minutos inválidos rechazados; hora vacía permitida. TypeScript correcto.
+- Home público y producción permanecen intactos.
