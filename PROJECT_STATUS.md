@@ -1,0 +1,57 @@
+# Nómada Race — estado del proyecto
+
+Actualizado: 13 de diciembre de 2026, America/Santiago.
+
+## Objetivo y alcance
+Primera entrega: Google OAuth real, propietario superadministrador, dashboard privado y autorización/revocación de administradores. No avanzar al comprador hasta validar dos sesiones reales. Producción y Fotop deben mantenerse operativos.
+
+## Auditoría
+- Carpeta original: main local 9137afc; origin/main local estaba desactualizado. Consulta remota: main 663ee55 y laboratorio 0c4b384. No se modificó main ni se publicaron sus commits locales.
+- La referencia interna refs/codex/turn-diffs/captures/.../base está dañada en la carpeta original e impide fetch. Se conservó sin borrar referencias; se clonó feature/nomada-fotos-lab en fotos-lab para trabajar aisladamente.
+- Rama remota existente recuperada; incluye un prototipo OAuth y dos migraciones de lista de acceso. No tenía dashboard de gestión real.
+- Versiones instaladas: Next 15.5.25, React 19.2.8, TypeScript 5.9.3, Tailwind 3.4.19; Supabase SSR 0.12.7 y JS 2.119.2 (MIT). Node local 24.19.0, pnpm 11.25.0, Git 2.56.0. Vercel usa Node 24.x.
+- GitHub CLI, Vercel CLI y Docker no están en PATH; Python apunta al alias de Windows sin intérprete ejecutable. No se instalaron componentes del worker porque pertenecen a fases posteriores. Supabase CLI disponible mediante npx.
+- El script lint existente usa next lint, no disponible en esta versión; se ejecutó TypeScript directamente y next build.
+- Sitio público, calendario 2026/2027, blog, contacto, SEO y enlaces Fotop se conservan. Las interfaces administrativas antiguas del componente público son demos con cifras ficticias y siguen bloqueadas por middleware.
+- Workflow BlueHosting solo manual. No se ejecutó. Capacidad, plan, SSH, Python y procesos persistentes de BlueHosting aún no verificados.
+- Vercel existente nomada-race: prj_RwIEQnKkU5wKqMMLxmvpWLqYOsjN, equipo nomada5. Última producción observada READY. Preview protegido por Vercel Authentication, sin desactivar dicha protección.
+- Historial de la rama lab en Vercel: último Preview previo READY, commit 0c4b384. URL histórica existente; acceso anónimo limitado por protección.
+
+## Infraestructura de desarrollo
+- Proyecto Supabase nuevo nomada-race-dev, ijizlwmwcudqnhyxqito, región sa-east-1, ACTIVE_HEALTHY. Cotización $0/mes y uso de plan gratuito autorizado por propietario.
+- Proyecto antiguo nomadarace qnqbgxkonokqwsigpnan INACTIVE; no se modificó.
+- Variables Vercel limitadas a Preview y a feature/nomada-fotos-lab: NOMADA_PORTAL_ENABLED, NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Ninguna variable de producción modificada.
+- .env.local ignorado y .env.example sin valores secretos. No se usa service_role en esta fase.
+- Google configurado por propietario; se comprobó proveedor inicialmente desactivado, se activó y API /auth/v1/settings confirmó google=true.
+- Callback Google: https://ijizlwmwcudqnhyxqito.supabase.co/auth/v1/callback.
+- Retornos Supabase exactos: http://localhost:3000/home-2/fotografo/callback y https://nomada-race-git-feature-nomada-fotos-lab-nomada5.vercel.app/home-2/fotografo/callback. Site URL apunta al Preview de rama.
+
+## Cambios
+- /home-2 redirige al nuevo /home-2/panel, sin la antigua contraseña compartida.
+- Middleware deshabilita laboratorio en VERCEL_ENV=production o sin activación explícita. Noindex y no-store en rutas del portal; noindex en Preview.
+- Google OAuth PKCE, cookies HttpOnly/SameSite=Lax/Secure en despliegue, intercambio de código en servidor y renovación en middleware.
+- Guard reutilizable valida identidad Google confirmada y membresía activa desde servidor en páginas y acciones.
+- Dashboard usa conteo real de usuarios para superadministrador y estados explícitos para funcionalidades aún pendientes.
+- /home-2/panel/usuarios permite autorizar, cambiar perfil y activar/desactivar. Administradores no tienen acceso. Propietario y edición del propio acceso protegidos también en SQL.
+- RLS y privilegios mínimos: sin escritura directa a tablas, mutaciones mediante funciones privadas con control de autorización y wrappers públicos invoker. Membresías consultadas en vivo, sin roles editables en user_metadata.
+- UUID, fechas y último acceso en portal_members; audit_logs registra accesos y cambios de miembros. Migraciones locales sincronizadas con versiones remotas.
+- Pantallas simuladas de carga excluidas del flujo; todavía no se implementa almacenamiento ni carga real.
+
+## Validación
+- Instalación frozen-lockfile: correcta, políticas de dependencias aprobadas por pnpm.
+- TypeScript --noEmit: correcto.
+- Next build: correcto, 80 páginas generadas; rutas del panel dinámicas.
+- HTTP local: / responde 200; panel y usuarios redirigen al login sin sesión; login 200; inicio OAuth redirige a Supabase y establece cookie PKCE; /admin continúa 404; portal tiene noindex y no-store.
+- supabase/tests/portal_access.sql: PASS en dev, dentro de transacción revertida. Verifica propietario, administrador sin escalamiento, rechazo de escritura directa, revocación, usuario no autorizado y anónimo.
+- Supabase security advisors después de separar funciones privadas: sin alertas.
+- NO se ha validado aún inicio Google completo del propietario ni del segundo usuario. No declarar primera entrega completada hasta hacerlo.
+
+## Pendientes
+1. Publicar commits exclusivamente a la rama lab y comprobar Preview READY.
+2. Login real del propietario; autorizar segundo correo desde dashboard; login Google de segundo usuario y comprobación de restricciones.
+3. Comprobar logout, persistencia/renovación y rechazo tras revocación con sesiones reales.
+4. Auditoría de infraestructura BlueHosting y definición de R2/worker antes de fase fotografías.
+5. Fases siguientes: eventos, carga y procesamiento, OCR con revisión de licencias y medición en fotos reales. Comprador y pagos quedan posteriores.
+
+## Producción
+Sin despliegues, promociones, cambios de secretos, cambios de base de datos ni cambios de dominio de producción.
