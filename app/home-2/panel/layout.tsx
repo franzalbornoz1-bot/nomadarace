@@ -21,10 +21,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const { member } = await requirePortalMember();
   return <div className="min-h-screen bg-zinc-100 text-zinc-950 md:grid md:grid-cols-[240px_1fr]">
     <aside className="bg-zinc-950 p-6 text-white md:min-h-screen">
-      <Link href="/home-2/panel" className="text-xl font-black">NÓMADA <span className="text-orange-500">RACE</span></Link>
+      <Link href="/home-2/panel" aria-label="Nómada Race, inicio"><img src="/nomada-race-wordmark-night.png" alt="Nómada Race" width={1710} height={914} className="-my-3 h-28 w-48 object-contain" /></Link>
       <p className="mt-2 text-xs text-zinc-400">Portal privado · Desarrollo</p>
       <nav aria-label="Portal" className="mt-8 flex flex-wrap gap-4 md:flex-col">
-        <Link href="/home-2/panel">Resumen</Link>
+        <Link href="/home-2/panel">Inicio</Link>
+        <Link href="/home-2/panel/albumes/nuevo">Crear álbum nuevo</Link>
+        <Link href="/home-2/panel/cargar">Cargar fotos nuevas</Link>
         {member.role === "superadmin" && <Link href="/home-2/panel/usuarios">Usuarios</Link>}
       </nav>
       <p className="mt-8 break-all text-sm text-zinc-400">{member.email}</p>

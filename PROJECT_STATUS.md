@@ -115,3 +115,17 @@ Se centraliza el trabajo en develop y en el proyecto independiente Vercel nomada
 - Registro recomendado por Vercel: CNAME develop -> 2c6af38973b5d2d4.vercel-dns-017.com. No cambiar apex, www, MX ni nameservers.
 - Panel de hosting abierto en https://panel.bluehosting.host/clientarea.php; requiere login privado y reCAPTCHA del propietario. Pendiente acceso para configurar únicamente ese CNAME y comprobar propagación/TLS.
 - Mientras se resuelve DNS, usar https://nomada-race-dev.vercel.app/home-2/fotografo/login. Los retornos de este alias ya están permitidos en Supabase.
+
+## Identidad en Google OAuth
+Por solicitud del propietario se actualizó Google Auth Platform > Información de marca > Nombre de la aplicación a Nómada Race. Google confirmó: Se guardaron los cambios de marca. La app permanece en Prueba.
+El dominio técnico ijizlwmwcudqnhyxqito.supabase.co mostrado por Google corresponde al host de autenticación/callback, no al nombre del sitio Next.js. El cambio de nombre no garantiza ocultarlo en modo Prueba. Branding/verificación Google y dominio personalizado Supabase son opciones distintas; no se contrató dominio Auth personalizado ni plan pagado.
+
+## Home del fotógrafo y primeros pasos de álbumes
+- Logo gráfico existente nomada-race-wordmark-night.png reutilizado en navegación y login, en lugar del texto de marca.
+- Home: Hola [parte anterior al @]. Bienvenido a tu portal de fotógrafo. Dos caminos principales: Crear álbum nuevo / Cargar fotos nuevas.
+- Crear álbum: formulario con nombre obligatorio, fecha, ubicación y descripción opcionales; guarda borrador real en Supabase dev y redirige al álbum seleccionado.
+- Cargar fotos: lista real de álbumes, selección y estado vacío con acceso a crear el primero. La recepción de archivos continúa pendiente de almacenamiento privado y se indica explícitamente; no hay cargas simuladas.
+- Tabla albums con UUID, fechas, creador, restricciones, índices y RLS. Admin/superadmin activos pueden leer y crear borradores; sin permisos de eliminación ni acceso anónimo. Migración 20261213210810 aplicada solo a Supabase dev.
+- Pruebas: TypeScript y Next build correctos. supabase/tests/albums.sql PASS en transacción revertida: creación/lectura admin, eliminación rechazada, usuario no autorizado y anónimo rechazados.
+- Asesor de seguridad sin incidencias específicas de albums; aviso de protección de contraseñas filtradas desactivada corresponde a Auth (flujo actual solo Google): https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+- Archivos: panel/page.tsx, panel/layout.tsx, fotografo/login/page.tsx; rutas panel/albumes/nuevo y panel/cargar; migración y test albums.
