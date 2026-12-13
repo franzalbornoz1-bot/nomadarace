@@ -129,3 +129,7 @@ El dominio técnico ijizlwmwcudqnhyxqito.supabase.co mostrado por Google corresp
 - Pruebas: TypeScript y Next build correctos. supabase/tests/albums.sql PASS en transacción revertida: creación/lectura admin, eliminación rechazada, usuario no autorizado y anónimo rechazados.
 - Asesor de seguridad sin incidencias específicas de albums; aviso de protección de contraseñas filtradas desactivada corresponde a Auth (flujo actual solo Google): https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
 - Archivos: panel/page.tsx, panel/layout.tsx, fotografo/login/page.tsx; rutas panel/albumes/nuevo y panel/cargar; migración y test albums.
+- Commit funcional 867475d7b6519cb52df8163ebe4cbfc179dcbd46 publicado en develop. Despliegue solicitado explícitamente al proyecto nomada-race-dev: dpl_4hQJukaCWqxwG26cZK9gT32V1jkV; Git webhook no había iniciado un nuevo despliegue al consultar historial. Sitio público sin cambios.
+- Despliegue 867475d READY (dpl_4hQJukaCWqxwG26cZK9gT32V1jkV). Navegador validó logo, Hola franzalbornoz1, bienvenida y dos caminos.
+- Prueba UI real: estado vacío de álbumes; creación de un álbum temporal mediante formulario; confirmación de borrador guardado; redirección al paso de carga; álbum visible en selector de existentes. Se retiró exclusivamente el registro temporal de prueba 13e25886-9738-47d4-8a46-16111223288c al terminar.
+- Carga real de archivos aún no habilitada; el paso de destino informa que falta almacenamiento privado.
