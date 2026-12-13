@@ -151,3 +151,7 @@ Se agrega Acceso fotógrafos en cabecera pública de escritorio y menú móvil d
 - Migración dev 20261213212520: UPDATE limitado a columnas title,event_date,location,description; RLS solo operadores activos; updated_at generado por trigger. No se otorgan cambios de creador/estado ni eliminación.
 - Pruebas: TypeScript/Next build correctos; validación de fechas imposibles y límites PASS; SQL de edición en transacción revertida PASS para admin, rechazo de versión obsoleta, columnas protegidas, usuario no autorizado y anónimo. Sin nuevos datos de prueba persistentes.
 - Home público y acceso Google se conservan. Comprador y producción quedan fuera del alcance.
+- Commit a6d9277 publicado en develop. Vercel dev dpl_DagkXSdPjApeiT4QVHzraUQriDhK READY.
+- Prueba real en navegador: listado -> ficha -> editar descripción -> Guardando -> confirmación y ficha actualizada -> formulario recargado con dato persistido -> restauración del dato original -> preparación de carga del mismo álbum. Sin crear nuevos registros de prueba ni eliminar datos.
+- Navegador comprobó búsqueda sin resultados con enlace Limpiar y ficha inexistente con mensaje Álbum no disponible. Pestaña final en Mis álbumes.
+- Asesor Supabase no mostró nuevas incidencias de esquema; sigue el aviso previo de protección de contraseñas filtradas en Auth (documentado anteriormente).
