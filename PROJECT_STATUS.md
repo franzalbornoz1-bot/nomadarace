@@ -109,3 +109,9 @@ Se centraliza el trabajo en develop y en el proyecto independiente Vercel nomada
 - Site URL y NEXT_PUBLIC_APP_URL apuntan a https://develop.nomadarace.cl. Callback exacto adicional registrado en Supabase: https://develop.nomadarace.cl/home-2/fotografo/callback (5 retornos permitidos en total).
 - Prueba de aislamiento portalEnabled: PASS para proyecto dev explícito; rechazo del proyecto público en production, rechazo sin activación; Preview explícito permitido.
 - TypeScript y Next build correctos después de integrar develop.
+- Despliegue develop ce4bf28 READY: dpl_3K4qkN6in93331qZFLxJ6cWteM1q, aliases dev asignados correctamente. Proyecto público continúa en dpl_2Gi64GjbcAs3GuDQeRxFAMKGitZG, main 663ee55.
+- Verificación HTTP en nomada-race-dev.vercel.app: login 200, panel sin sesión 307 al login, OAuth 307 a Supabase; robots.txt Disallow: / y X-Robots-Tag noindex en dev.
+- Bloqueo DNS descubierto: develop.nomadarace.cl devuelve ENOTFOUND. Vercel confirma dominio asociado/verified, pero DNS misconfigured=true, sin A ni CNAME. Nameservers externos ns1/ns2/ns3.dnsmisitio.net.
+- Registro recomendado por Vercel: CNAME develop -> 2c6af38973b5d2d4.vercel-dns-017.com. No cambiar apex, www, MX ni nameservers.
+- Panel de hosting abierto en https://panel.bluehosting.host/clientarea.php; requiere login privado y reCAPTCHA del propietario. Pendiente acceso para configurar únicamente ese CNAME y comprobar propagación/TLS.
+- Mientras se resuelve DNS, usar https://nomada-race-dev.vercel.app/home-2/fotografo/login. Los retornos de este alias ya están permitidos en Supabase.
