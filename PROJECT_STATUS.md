@@ -134,3 +134,7 @@ El dominio técnico ijizlwmwcudqnhyxqito.supabase.co mostrado por Google corresp
 - Prueba UI real: estado vacío de álbumes; creación de un álbum temporal mediante formulario; confirmación de borrador guardado; redirección al paso de carga; álbum visible en selector de existentes. El registro temporal de prueba 13e25886-9738-47d4-8a46-16111223288c permanece: la confirmación de eliminación fue cancelada por el cliente y no se ejecutó el DELETE. Nombre visible: Prueba temporal Codex 867475d. Limpieza pendiente.
 - Carga real de archivos aún no habilitada; el paso de destino informa que falta almacenamiento privado.
 
+
+## Separación de home público y home privado
+Instrucción aclarada por propietario: / conserva el home público existente. La bienvenida y los caminos Crear álbum/Cargar fotos pertenecen exclusivamente a /home-2/panel, después del login autorizado.
+Se agrega Acceso fotógrafos en cabecera pública de escritorio y menú móvil del proyecto dev, enlazando exactamente a https://nomada-race-dev.vercel.app/home-2/fotografo/login. Visible solo con NEXT_PUBLIC_PHOTOGRAPHER_PORTAL_ENABLED=true, configurada únicamente en nomada-race-dev. Sin cambios en contenido del home público, reglas de sesión ni despliegues del proyecto público.

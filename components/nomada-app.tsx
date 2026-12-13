@@ -230,14 +230,16 @@ function EventCard({ event, priority = false }: { event: RaceEvent; priority?: b
 
 function PublicHeader() {
   const [open, setOpen] = useState(false);
+  const showPhotographerLogin = process.env.NEXT_PUBLIC_PHOTOGRAPHER_PORTAL_ENABLED === "true";
+  const photographerLoginUrl = "https://nomada-race-dev.vercel.app/home-2/fotografo/login";
   return <header className="premium-nav sticky top-0 z-40 border-b">
     <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between px-4 sm:h-[4.5rem] sm:px-5 lg:px-8">
       <Logo />
       <nav className="hidden items-center gap-7 lg:flex">{PUBLIC_LINKS.map(([label, href]) => <Link key={href} href={href} className={cn("text-sm font-semibold transition-colors duration-200 hover:text-brand-neon", label === "Comprar fotos" ? "text-brand-carbon" : "text-zinc-500")}>{label}</Link>)}</nav>
-      <div className="hidden items-center gap-4 lg:flex"><ThemeToggle /></div>
+      <div className="hidden items-center gap-3 lg:flex">{showPhotographerLogin && <Link href={photographerLoginUrl} className="whitespace-nowrap rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-orange-700">Acceso fotógrafos</Link>}<ThemeToggle compact={showPhotographerLogin} /></div>
       <div className="flex items-center gap-2 lg:hidden"><ThemeToggle compact /><button onClick={() => setOpen(!open)} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-full border border-zinc-200 bg-white/70 shadow-sm transition hover:border-brand-neon hover:shadow-md" aria-label={open ? "Cerrar menú" : "Abrir menú"}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button></div>
     </div>
-    {open && <div className="border-t border-white/70 bg-white/84 px-5 py-5 shadow-lg backdrop-blur-xl lg:hidden"><nav className="grid gap-2">{PUBLIC_LINKS.map(([label, href]) => <Link onClick={() => setOpen(false)} key={href} href={href} className="rounded-xl px-3 py-3 font-semibold text-zinc-700 transition hover:bg-orange-50 hover:text-brand-neon">{label}</Link>)}</nav></div>}
+    {open && <div className="border-t border-white/70 bg-white/84 px-5 py-5 shadow-lg backdrop-blur-xl lg:hidden"><nav className="grid gap-2">{PUBLIC_LINKS.map(([label, href]) => <Link onClick={() => setOpen(false)} key={href} href={href} className="rounded-xl px-3 py-3 font-semibold text-zinc-700 transition hover:bg-orange-50 hover:text-brand-neon">{label}</Link>)}{showPhotographerLogin && <Link href={photographerLoginUrl} onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-orange-600 px-3 py-3 text-center font-bold text-white hover:bg-orange-700">Acceso fotógrafos</Link>}</nav></div>}
   </header>;
 }
 
