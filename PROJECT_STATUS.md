@@ -65,3 +65,11 @@ Sin despliegues, promociones, cambios de secretos, cambios de base de datos ni c
 - Pendiente login real y comprobación final de dos cuentas. Los tests SQL no sustituyen esa validación.
 - Resultado final del despliegue 681e3ed: READY, 52 segundos de compilación, Preview, sin errores de alias.
 - Validación posterior a pruebas SQL: solo 1 miembro (propietario), 0 usuarios autenticados y 0 entradas de auditoría. Fixtures revertidas correctamente.
+
+## Validación real del propietario
+- Google OAuth completado en Preview con franzalbornoz1@gmail.com: acceso como Superadministrador correcto.
+- Dashboard privado mostró 1 usuario autorizado, obtenido desde base de datos.
+- Se autorizó juegosfranz@gmail.com como Administrador mediante el formulario del dashboard. Confirmación visible: Usuario actualizado, cuenta activa y rol Administrador.
+- Recarga de la página de usuarios conservó la sesión y la autorización guardada.
+- Cerrar sesión funcionó. Navegación directa posterior a /home-2/panel/usuarios redirigió al login.
+- Pendiente login Google real de juegosfranz@gmail.com y validación de restricciones desde su sesión.
