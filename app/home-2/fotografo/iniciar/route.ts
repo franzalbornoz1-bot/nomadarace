@@ -7,7 +7,10 @@ export async function GET(request: NextRequest) {
   if (client) {
     const { data, error } = await client.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: new URL(portalCallback, request.url).href },
+      options: {
+        redirectTo: new URL(portalCallback, request.url).href,
+        queryParams: { prompt: "select_account" },
+      },
     });
     if (!error && data.url) return NextResponse.redirect(data.url);
   }
