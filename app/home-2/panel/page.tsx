@@ -9,6 +9,7 @@ export default async function Page() {
     <p className="text-xs font-bold uppercase tracking-[.2em] text-orange-600">Portal del fotógrafo</p>
     <h1 className="mt-4 break-words text-3xl font-bold tracking-tight sm:text-5xl">Hola {name}<span className="text-orange-600">.</span></h1>
     <p className="mt-4 text-lg text-zinc-600">Bienvenido a tu portal de fotógrafo.</p>
+    <Link href="/home-2/panel/albumes" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-orange-700">Ver mis álbumes <ArrowRight size={16} aria-hidden="true" /></Link>
     <section className="mt-12" aria-labelledby="start-heading">
       <h2 id="start-heading" className="text-xl font-bold">¿Qué quieres hacer hoy?</h2>
       <p className="mt-2 text-sm text-zinc-500">Crea un álbum para una nueva jornada o agrega fotografías a uno que ya tengas.</p>

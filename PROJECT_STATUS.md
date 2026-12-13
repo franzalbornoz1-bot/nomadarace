@@ -140,3 +140,14 @@ Instrucción aclarada por propietario: / conserva el home público existente. La
 Se agrega Acceso fotógrafos en cabecera pública de escritorio y menú móvil del proyecto dev, enlazando exactamente a https://nomada-race-dev.vercel.app/home-2/fotografo/login. Visible solo con NEXT_PUBLIC_PHOTOGRAPHER_PORTAL_ENABLED=true, configurada únicamente en nomada-race-dev. Sin cambios en contenido del home público, reglas de sesión ni despliegues del proyecto público.
 - Commit bfea7be publicado en develop. Despliegue dev dpl_G6JYiKed9XW5duqAQoaEkBLnizUX READY.
 - Navegador confirmó que / mantiene TU FOTO YA ESTÁ LISTA, Revive la carrera y enlaces Fotop. Acceso fotógrafos visible en cabecera; clic llevó exactamente a /home-2/fotografo/login con logo y Continuar con Google. Compilación completa correcta. Producción pública intacta.
+
+## Recorrido completo de álbumes
+- Inicio privado -> Crear álbum -> ficha de revisión -> Preparar carga. La creación ahora lleva a la ficha con confirmación real.
+- Mis álbumes: listado real con búsqueda por nombre, paginación de 12, estados vacíos y enlaces a cada ficha.
+- Ficha: fecha en español, ubicación, descripción, estado Borrador/Privado, edición y acceso a carga.
+- Editar: formulario precargado, datos preservados ante error, botón Guardando, permisos en servidor y base. Control de versión updated_at impide sobrescribir cambios concurrentes.
+- Cargar fotos: selección mediante el listado con accion=cargar; consulta de álbum por ID directamente, sin límite de los 200 primeros álbumes. Destino seleccionado, enlace de vuelta a ficha y estado explícito de almacenamiento pendiente. No se implementó ni simuló transferencia de archivos.
+- Formularios de creación/edición compartidos, validación exacta de fechas y límites en servidor. IDs inválidos y álbumes inexistentes tienen estado claro; errores de consulta pueden reintentarse.
+- Migración dev 20261213212520: UPDATE limitado a columnas title,event_date,location,description; RLS solo operadores activos; updated_at generado por trigger. No se otorgan cambios de creador/estado ni eliminación.
+- Pruebas: TypeScript/Next build correctos; validación de fechas imposibles y límites PASS; SQL de edición en transacción revertida PASS para admin, rechazo de versión obsoleta, columnas protegidas, usuario no autorizado y anónimo. Sin nuevos datos de prueba persistentes.
+- Home público y acceso Google se conservan. Comprador y producción quedan fuera del alcance.
