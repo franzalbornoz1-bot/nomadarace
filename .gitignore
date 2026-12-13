@@ -13,7 +13,9 @@
 /build
 
 # local environment files
-.env*.local
+.env*
+!.env.example
+/supabase/.temp/
 
 # debug
 npm-debug.log*
