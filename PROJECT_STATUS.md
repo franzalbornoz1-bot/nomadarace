@@ -164,3 +164,5 @@ Se agrega Acceso fotógrafos en cabecera pública de escritorio y menú móvil d
 - Fotografías contiene acceso a Cargar fotos y estado de integración pendiente. No hay botones de eliminación simulada: originales solo superadmin según requisitos; administración de archivos y confirmación de eliminación se habilitarán tras conectar almacenamiento privado.
 - Pruebas SQL en transacción revertida: hora creada y editada por admin; 24:00 rechazada. Validación cliente/servidor: 00:00 y 23:59 válidas; 24:00, minutos inválidos rechazados; hora vacía permitida. TypeScript correcto.
 - Home público y producción permanecen intactos.
+- Commit 66219a8 publicado en develop; despliegue dpl_3nRBJFcQG2F3SA5CcaArVrSGNDG5 READY; compilación completa correcta.
+- Navegador verificó Álbumes en menú y título, vista interna Datos/Fotografías, campo Hora de inicio, guardado de 08:30 y persistencia al reabrir edición. Se restauró la hora vacía del álbum temporal existente al terminar. Fotografías muestra Cargar fotos y explica almacenamiento/eliminación pendientes de activación.
