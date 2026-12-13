@@ -104,3 +104,8 @@ Se centraliza el trabajo en develop y en el proyecto independiente Vercel nomada
 - Noindex en todo el proyecto dev y robots.txt con disallow /. Autenticación Google y RLS continúan siendo la protección real del portal.
 - Site URL Supabase actualizado a https://nomada-race-dev.vercel.app. Retornos exactos nuevos para este dominio y nomada-race-dev-git-develop-nomada5.vercel.app; se conserva localhost y la URL lab histórica durante la transición.
 - El callback Google hacia Supabase no cambia, por lo que no hace falta crear otro Client Secret.
+- Dominio personalizado dev descubierto y verificado en Vercel: develop.nomadarace.cl. Este es el dominio principal de trabajo vigente; nomada-race-dev.vercel.app queda como alias.
+- Se corrigió Branch Tracking del proyecto independiente nomada-race-dev: main -> develop, verificado tras recargar configuración. El proyecto público nomada-race no se modificó.
+- Site URL y NEXT_PUBLIC_APP_URL apuntan a https://develop.nomadarace.cl. Callback exacto adicional registrado en Supabase: https://develop.nomadarace.cl/home-2/fotografo/callback (5 retornos permitidos en total).
+- Prueba de aislamiento portalEnabled: PASS para proyecto dev explícito; rechazo del proyecto público en production, rechazo sin activación; Preview explícito permitido.
+- TypeScript y Next build correctos después de integrar develop.
