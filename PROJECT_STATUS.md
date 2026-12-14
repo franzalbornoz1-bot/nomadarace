@@ -185,4 +185,7 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 - Límite del piloto de 20 imágenes JPG, PNG o WebP de hasta 12 MiB cada una. Alcance de un solo álbum, con gestión de eliminación y capacidad para cargas masivas pendientes.
 - Archivos principales `ops/bluehosting/pilot.php`, `lib/photo-pilot.ts`, `app/home-2/panel/fotos/autorizar/route.ts`, `components/pilot-photo-upload.tsx` y `components/pilot-album-photos.tsx`.
 - Configuración y clave sensible guardadas solo en `nomada-race-dev`. Sin contratación de servicios. Receptor probado por HTTPS: GET anónimo rechazado con 403 y preflight del alias dev aprobado con 204.
-- El alias `nomada-race-dev.vercel.app` se utiliza mientras `develop.nomadarace.cl` no devuelve un registro DNS.
+- Se agregó solo el CNAME `develop.nomadarace.cl` en cPanel, con destino `2c6af38973b5d2d4.vercel-dns-017.com`. Resolución pública correcta, Vercel sin errores de DNS, HTTPS 200 para login y Google OAuth real del propietario verificado en el subdominio canónico. El alias `nomada-race-dev.vercel.app` sigue disponible.
+- Commit `6da21ca` en `develop`. Despliegue `dpl_6voYm5yg9keEoxAMoVQcbojVzDam` en estado READY. Compilación, lint y tipos correctos.
+- Prueba real en Chrome con la cuenta propietaria: carga de `nomada-race-mark-light.png` desde el formulario del alias, mensaje «1 foto guardada», recarga y lectura privada de la imagen de 1351 × 1164 px. La misma foto persiste y se visualiza después del login Google en `develop.nomadarace.cl`. Se dejó esa imagen de marca como muestra.
+- Uso masivo, eliminación y medición sostenida de capacidad quedan pendientes. El piloto no modifica el proyecto Vercel del sitio público ni la rama principal.
