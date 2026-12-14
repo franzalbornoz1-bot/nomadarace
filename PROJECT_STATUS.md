@@ -195,3 +195,10 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 - La pestaña Fotografías de los álbumes conectados muestra casillas individuales, Seleccionar todas, contador y confirmación de eliminación para el superadministrador. El límite de álbumes conectados del piloto sigue definido por configuración.
 - La acción confirma el rol y el acceso al álbum en servidor. BlueHosting mueve las fotos a un archivo privado por UUID y deja de servirlas. Las operaciones se pueden reintentar y la interfaz informa fallos parciales. Límite de 20 fotos visibles y 40 entre visibles y archivadas. La recuperación se puede gestionar en BlueHosting.
 - Compilación Next.js y TypeScript correctos. Receptor actualizado en el dominio temporal de desarrollo. GET y POST sin permiso rechazados con 403.
+- Commit `3de77c9`, Vercel `dpl_2Y9GEY2vyg4jZYeUYCXwK9gkZiP6` (READY). En develop.nomadarace.cl se comprobó seleccionar las tres fotos, desmarcarlas, eliminar únicamente un PNG sintético, ver la confirmación y recargar con las otras dos fotos visibles.
+
+## Galería pública de ejemplo en desarrollo
+
+- La home pública de desarrollo incluye un aviso con enlace a /fotos/album-de-ejemplo-nomada-race. Solo se publica el álbum de ejemplo identificado explícitamente en el servidor.
+- La galería no pide sesión y recibe únicamente JPEG de hasta 640 px, con compresión y marca Nómada Race integrada por el receptor de BlueHosting. Se conserva el original privado, sin incluir su URL ni permiso de lectura en la respuesta pública.
+- Se desactiva el menú contextual de las tarjetas, el arrastre y el guardado por pulsación larga donde el navegador lo permite. Las vistas y capturas siguen siendo copiables por otros medios.

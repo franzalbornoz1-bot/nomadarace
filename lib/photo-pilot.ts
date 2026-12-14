@@ -15,6 +15,7 @@ type Pilot = NonNullable<ReturnType<typeof photoPilot>>;
 type Permit =
   | { op: "list" }
   | { op: "read"; id: string }
+  | { op: "preview"; id: string }
   | { op: "remove"; ids: string[] }
   | { op: "write"; id: string; size: number; type: string; name: string; user: string };
 
@@ -45,12 +46,30 @@ export async function removeAlbumPhotos(pilot: Pilot, ids: string[]): Promise<st
   return removed;
 }
 
-export async function albumPhotos(pilot: Pilot): Promise<PilotPhoto[]> {
+async function listPhotos(pilot: Pilot): Promise<Omit<PilotPhoto, "url">[]> {
   const response = await fetch(photoUrl(pilot, { op: "list" }), {
     cache: "no-store",
     signal: AbortSignal.timeout(7000),
   });
   if (!response.ok) throw new Error("No se pudieron leer las fotografías.");
   const { photos } = (await response.json()) as { photos: Omit<PilotPhoto, "url">[] };
+  return photos;
+}
+
+export async function albumPhotos(pilot: Pilot): Promise<PilotPhoto[]> {
+  const photos = await listPhotos(pilot);
   return photos.map(photo => ({ ...photo, url: photoUrl(pilot, { op: "read", id: photo.id }) }));
+}
+
+export async function publicPhotoIds(pilot: Pilot) {
+  return (await listPhotos(pilot)).map(photo => photo.id);
+}
+
+export function fetchPhotoPreview(pilot: Pilot, id: string) {
+  return fetch(pilot.url, {
+    headers: { "X-Nomada-Permit": photoPermit(pilot, { op: "preview", id }) },
+    cache: "no-store",
+    signal: AbortSignal.timeout(12000),
+    redirect: "error",
+  });
 }

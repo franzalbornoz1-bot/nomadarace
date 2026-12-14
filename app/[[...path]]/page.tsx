@@ -1,3 +1,4 @@
+import { publicPhotoAlbum } from "@/lib/public-photo-album";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { NomadaApp } from "@/components/nomada-app";
@@ -231,5 +232,6 @@ export default async function CatchAllPage({ params }: CatchAllPageProps) {
       description: "Plataforma chilena de fotografía deportiva e información de carreras para corredores.",
     },
   } : null;
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />{eventSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema) }} />}{profileSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema) }} />}<NomadaApp /></>;
+  const album = path.length === 0 ? publicPhotoAlbum() : null;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />{eventSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema) }} />}{profileSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema) }} />}<NomadaApp featuredPhotoAlbum={album ? { title: album.title, href: album.href } : undefined} /></>;
 }
