@@ -15,6 +15,7 @@ type Pilot = NonNullable<ReturnType<typeof photoPilot>>;
 type Permit =
   | { op: "list" }
   | { op: "read"; id: string }
+  | { op: "remove"; ids: string[] }
   | { op: "write"; id: string; size: number; type: string; name: string; user: string };
 
 export function photoPermit(pilot: Pilot, operation: Permit) {
@@ -31,6 +32,18 @@ function photoUrl(pilot: Pilot, operation: Permit) {
 }
 
 export type PilotPhoto = { id: string; name: string; size: number; uploadedAt: string; url: string };
+
+export async function removeAlbumPhotos(pilot: Pilot, ids: string[]): Promise<string[]> {
+  const response = await fetch(pilot.url, {
+    method: "POST",
+    headers: { "X-Nomada-Permit": photoPermit(pilot, { op: "remove", ids }) },
+    cache: "no-store",
+    signal: AbortSignal.timeout(7000),
+  });
+  if (!response.ok) throw new Error("El almacenamiento rechazó la eliminación.");
+  const { removed } = await response.json() as { removed: string[] };
+  return removed;
+}
 
 export async function albumPhotos(pilot: Pilot): Promise<PilotPhoto[]> {
   const response = await fetch(photoUrl(pilot, { op: "list" }), {

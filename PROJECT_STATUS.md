@@ -189,3 +189,9 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 - Commit `6da21ca` en `develop`. Despliegue `dpl_6voYm5yg9keEoxAMoVQcbojVzDam` en estado READY. Compilación, lint y tipos correctos.
 - Prueba real en Chrome con la cuenta propietaria: carga de `nomada-race-mark-light.png` desde el formulario del alias, mensaje «1 foto guardada», recarga y lectura privada de la imagen de 1351 × 1164 px. La misma foto persiste y se visualiza después del login Google en `develop.nomadarace.cl`. Se dejó esa imagen de marca como muestra.
 - Uso masivo, eliminación y medición sostenida de capacidad quedan pendientes. El piloto no modifica el proyecto Vercel del sitio público ni la rama principal.
+
+## Selección y eliminación de fotos
+
+- La pestaña Fotografías de los álbumes conectados muestra casillas individuales, Seleccionar todas, contador y confirmación de eliminación para el superadministrador. El límite de álbumes conectados del piloto sigue definido por configuración.
+- La acción confirma el rol y el acceso al álbum en servidor. BlueHosting mueve las fotos a un archivo privado por UUID y deja de servirlas. Las operaciones se pueden reintentar y la interfaz informa fallos parciales. Límite de 20 fotos visibles y 40 entre visibles y archivadas. La recuperación se puede gestionar en BlueHosting.
+- Compilación Next.js y TypeScript correctos. Receptor actualizado en el dominio temporal de desarrollo. GET y POST sin permiso rechazados con 403.

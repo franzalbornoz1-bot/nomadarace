@@ -43,7 +43,7 @@ if ($method === 'OPTIONS') {
 
 require __DIR__ . '/pilot-config.php';
 
-$token = $method === 'PUT' ? ($_SERVER['HTTP_X_NOMADA_PERMIT'] ?? '') : ($_GET['permiso'] ?? '');
+$token = in_array($method, ['PUT', 'POST'], true) ? ($_SERVER['HTTP_X_NOMADA_PERMIT'] ?? '') : ($_GET['permiso'] ?? '');
 if (!is_string($token) || strlen($token) > 2400 || substr_count($token, '.') !== 1) response(403, ['error' => 'Acceso no autorizado.']);
 [$payload, $signature] = explode('.', $token, 2);
 $signatureBytes = decodePart($signature);
@@ -56,7 +56,8 @@ if (!is_array($permit) || !is_int($permit['exp'] ?? null) || $permit['exp'] < ti
     response(403, ['error' => 'El permiso venció o no es válido.']);
 }
 $op = $permit['op'] ?? null;
-if (($method !== 'GET' || !in_array($op, ['list', 'read'], true)) && ($method !== 'PUT' || $op !== 'write')) {
+if (($method !== 'GET' || !in_array($op, ['list', 'read'], true)) &&
+    ($method !== 'PUT' || $op !== 'write') && ($method !== 'POST' || $op !== 'remove')) {
     response(405, ['error' => 'Operación no permitida.']);
 }
 if ($method === 'PUT' && $origin !== '' && !in_array($origin, ORIGINS, true)) response(403, ['error' => 'Origen no autorizado.']);
@@ -73,6 +74,27 @@ if (!$directory || !$webRoot || $directory === $webRoot || strpos($directory, $w
 function photoInfo(string $path): ?array {
     $data = json_decode((string) @file_get_contents($path . '/info.json'), true);
     return is_array($data) && is_file($path . '/original') ? $data : null;
+}
+
+if ($op === 'remove') {
+    $ids = $permit['ids'] ?? null;
+    if (!is_array($ids) || count($ids) < 1 || count($ids) > MAX_PHOTOS) response(400, ['error' => 'Selección inválida.']);
+    foreach ($ids as $id) {
+        if (!uuid($id)) response(400, ['error' => 'Selección inválida.']);
+    }
+    $lock = @fopen($directory . '/.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX)) response(503, ['error' => 'El almacenamiento está ocupado.']);
+    $trash = $directory . '/.deleted';
+    if (!is_dir($trash) && !@mkdir($trash, 0700)) response(503, ['error' => 'No se pudo preparar la eliminación.']);
+    $removed = [];
+    foreach (array_unique($ids) as $id) {
+        $source = $directory . '/' . $id;
+        $target = $trash . '/' . $id;
+        if (photoInfo($target) || (photoInfo($source) && @rename($source, $target))) $removed[] = $id;
+    }
+    flock($lock, LOCK_UN);
+    fclose($lock);
+    response(200, ['removed' => $removed]);
 }
 
 if ($op === 'list') {
@@ -127,12 +149,16 @@ if ($received !== $size || $actualType !== $type) response(422, ['error' => 'El 
 
 $lock = @fopen($directory . '/.lock', 'c');
 if (!$lock || !flock($lock, LOCK_EX)) response(503, ['error' => 'El almacenamiento está ocupado.']);
-if (is_dir($destination)) response(409, ['error' => 'Este permiso de subida ya fue utilizado.']);
+if (is_dir($destination) || is_dir($directory . '/.deleted/' . $id)) response(409, ['error' => 'Este permiso de subida ya fue utilizado.']);
 $count = 0;
 foreach (glob($directory . '/*', GLOB_ONLYDIR) ?: [] as $folder) {
     if (uuid(basename($folder))) $count++;
 }
 if ($count >= MAX_PHOTOS) response(409, ['error' => 'Este álbum de prueba admite hasta 20 fotos.']);
+$retained = glob($directory . '/.deleted/*', GLOB_ONLYDIR) ?: [];
+if ($count + count($retained) >= 2 * MAX_PHOTOS) {
+    response(409, ['error' => 'El almacenamiento de prueba está lleno. Se requiere revisar las fotos archivadas.']);
+}
 $photo = ['id' => $id, 'name' => $name, 'type' => $type, 'size' => $size, 'uploadedAt' => gmdate('c'), 'uploadedBy' => $permit['user'] ?? null];
 if (@file_put_contents($staging . '/info.json', json_encode($photo, JSON_INVALID_UTF8_SUBSTITUTE)) === false ||
     !@rename($staging, $destination)) {
