@@ -166,3 +166,23 @@ Se agrega Acceso fotógrafos en cabecera pública de escritorio y menú móvil d
 - Home público y producción permanecen intactos.
 - Commit 66219a8 publicado en develop; despliegue dpl_3nRBJFcQG2F3SA5CcaArVrSGNDG5 READY; compilación completa correcta.
 - Navegador verificó Álbumes en menú y título, vista interna Datos/Fotografías, campo Hora de inicio, guardado de 08:30 y persistencia al reabrir edición. Se restauró la hora vacía del álbum temporal existente al terminar. Fotografías muestra Cargar fotos y explica almacenamiento/eliminación pendientes de activación.
+
+## Auditoría real de BlueHosting (solo lectura)
+Comprobado tras login del propietario en área de clientes y cPanel. Servicio asociado a nomadarace.cl: Web Hosting Emprendedores — Plan Emprendedores FULL. Esta es la denominación comprobada del contrato; no confundir con planes Empresa/VPS publicados comercialmente.
+- Plataforma: hosting con IP compartida, servidor blue140, paquete plan3blue; Linux x86_64, cPanel 134.0 build 78, Apache 2.4.72, MariaDB 10.6.28.
+- Cuotas de cuenta mostradas: memoria física 2 GB; CPU 100%; archivos/inodos 200.000 (727 usados al revisar); I/O 5 MB/s; IOPS 1.024; procesos entrantes 35; procesos totales 175.
+- Disco: 13,93 MB usados, cuota mostrada ilimitada. Transferencia: 1,02 MB usados, cuota mostrada ilimitada. Ilimitado no acredita autorización de archivo fotográfico masivo ni capacidad física infinita; pendiente confirmar condiciones de uso y backups con proveedor.
+- Información global del servidor: /home al 95% y /backup al 85% con advertencias. Son ocupaciones compartidas del servidor, no consumo de la cuenta. Consultar a soporte margen físico y política aplicable antes de cargas masivas.
+- Herramientas visibles: FTP, administrador de archivos, privacidad de directorios, backups, cron, PostgreSQL, PHP, Node.js y Application Manager/Phusion Passenger (sin apps registradas). No se crearon aplicaciones ni cuentas ni se modificó ninguna configuración.
+- SSH daemon figura activo a nivel servidor; esto NO confirma que la cuenta tenga shell autorizado. No hay acceso SSH/Terminal ni selector Python visibles en el menú revisado; Python, Docker, instalación de paquetes y procesos persistentes siguen sin probarse.
+- Conclusión provisional: evaluar piloto de almacenamiento con límites si proveedor autoriza el uso y se implementa carga/descarga privada; no aprobar todavía almacenamiento comercial masivo ni worker PaddleOCR sobre esta cuenta. 2 GB de RAM y cuotas compartidas requieren medición y permiso explícito del proveedor para procesamiento intensivo. R2 no contratado.
+
+## Piloto de carga de fotos en BlueHosting
+
+- Álbum privado «Álbum de ejemplo — Nómada Race» creado en Supabase dev. ID `9ae6b20a-666a-4d34-a6ee-80e2929aca2b`. Accesos en Cargar fotos y en la pestaña Fotografías de la ficha del álbum.
+- Receptor HTTPS en un dominio temporal de cPanel. Compatible con PHP 7.4, la versión asignada por BlueHosting. La separación de versiones por dominio está deshabilitada en el plan actual.
+- Carga directa desde el navegador, con autorización efímera emitida por el portal tras validar sesión y acceso de Supabase. Originales y metadatos del piloto en el directorio privado `~/nomada-fotos-piloto`. La lectura usa permisos que vencen en 5 minutos y las respuestas no se almacenan en caché.
+- Límite del piloto de 20 imágenes JPG, PNG o WebP de hasta 12 MiB cada una. Alcance de un solo álbum, con gestión de eliminación y capacidad para cargas masivas pendientes.
+- Archivos principales `ops/bluehosting/pilot.php`, `lib/photo-pilot.ts`, `app/home-2/panel/fotos/autorizar/route.ts`, `components/pilot-photo-upload.tsx` y `components/pilot-album-photos.tsx`.
+- Configuración y clave sensible guardadas solo en `nomada-race-dev`. Sin contratación de servicios. Receptor probado por HTTPS: GET anónimo rechazado con 403 y preflight del alias dev aprobado con 204.
+- El alias `nomada-race-dev.vercel.app` se utiliza mientras `develop.nomadarace.cl` no devuelve un registro DNS.
