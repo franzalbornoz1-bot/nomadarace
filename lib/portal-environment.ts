@@ -5,3 +5,10 @@ export function portalEnabled() {
   return process.env.NOMADA_APP_ENV === "development"
     && process.env.VERCEL_PROJECT_ID === "prj_wHEWhcewrEBSpozgN1Y9PJheEe91";
 }
+
+export const chrisPortalEmail = "chris@nomada-race.example.com";
+
+export function passwordPortalEnabled() {
+  return portalEnabled() && process.env.NOMADA_APP_ENV === "development" &&
+    process.env.VERCEL_PROJECT_ID === "prj_wHEWhcewrEBSpozgN1Y9PJheEe91";
+}

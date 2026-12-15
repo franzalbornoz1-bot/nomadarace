@@ -202,3 +202,8 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 - La home pública de desarrollo incluye un aviso con enlace a /fotos/album-de-ejemplo-nomada-race. Solo se publica el álbum de ejemplo identificado explícitamente en el servidor.
 - La galería no pide sesión y recibe únicamente JPEG de hasta 640 px, con compresión y marca Nómada Race integrada por el receptor de BlueHosting. Se conserva el original privado, sin incluir su URL ni permiso de lectura en la respuesta pública.
 - Se desactiva el menú contextual de las tarjetas, el arrastre y el guardado por pulsación larga donde el navegador lo permite. Las vistas y capturas siguen siendo copiables por otros medios.
+- Commit 590345f, Vercel dpl_469jFYnUtaxBnEbwht8eCcEs8E6U en READY. Se confirmó sin sesión la home 200 con enlace, galería 200, JPEG de 427 × 640 y 640 × 551, ID inexistente 404 y ausencia de URLs o permisos de originales en el HTML. Navegación desde la home, marca visible, clic secundario y diseño de una columna verificados en Chrome. La pulsación larga se configuró y no se probó en un teléfono físico.
+
+## Acceso con usuario y contraseña en desarrollo
+
+- Se agrega un formulario para Chris con validación mediante Supabase Auth. La cuenta interna usa el rol Administrador. La contraseña se configura en el panel de Supabase y no está en el código.
