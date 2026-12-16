@@ -213,3 +213,6 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 - El portal de desarrollo tiene el informe Ventas con pedidos pagados, fotos vendidas e ingresos brutos por mes en horario de Chile. Los pedidos reembolsados se excluyen y los de prueba se mantienen separados.
 - Precio de prueba aprobado: $3.000 CLP por foto. La preferencia de Checkout Pro usa el precio de servidor. El webhook valida firma y confirma el pago consultando la API de Mercado Pago.
 - Pendiente configurar credenciales de prueba y probar pago y notificación con cuentas de prueba. Entrega de originales y cobros reales quedan por integrar.
+
+## Galería pública de desarrollo · 15 diciembre 2026
+- Cuadrícula de dos a cuatro columnas, ampliación de la vista con marca de agua, selección directa y total fijo. Sin reconocimiento facial. TypeScript y git diff --check correctos. Despliegue automático desde develop. Pago de prueba pendiente de credenciales.

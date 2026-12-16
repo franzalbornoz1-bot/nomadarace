@@ -1,34 +1,48 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, ShoppingCart } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ShoppingCart, X, ZoomIn, Info } from "lucide-react";
 
 const cartStorageKey = "nomada-race:photo-cart:v1";
 const clp = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" });
 
-function PhotoPreview({ src, position, selected, inCart, onSelect }: {
-  src: string; position: number; selected: boolean; inCart: boolean; onSelect: () => void;
+
+function PhotoPreview({ src, position, inCart, onSelect, ready }: {
+  src: string; position: number; inCart: boolean; onSelect: () => void; ready: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  return <li className={`overflow-hidden rounded-2xl border bg-white ${selected ? "border-orange-600 ring-2 ring-orange-600" : "border-zinc-200"}`}>
-    <div onContextMenu={event => event.preventDefault()}
-      className="grid h-64 place-items-center bg-zinc-100 [touch-action:pan-y_pinch-zoom] [-webkit-touch-callout:none]">
-      {failed ? <span className="p-4 text-center text-sm text-zinc-600">Vista previa no disponible</span> :
-        <img src={src} alt={`Fotografía ${position} del álbum`} loading={position <= 2 ? "eager" : "lazy"}
-          decoding="async" draggable={false} onError={() => setFailed(true)}
-          className="pointer-events-none block h-full min-h-0 w-full select-none object-contain [-webkit-user-drag:none]" />}
-    </div>
-    <button type="button" aria-label={inCart ? `Foto ${position} en el carrito` : `Seleccionar foto ${position}`}
-      aria-pressed={selected} disabled={inCart || failed} onClick={onSelect}
-      className={`flex min-h-12 w-full items-center justify-center gap-2 px-4 py-3 text-sm font-bold ${selected ? "bg-orange-50 text-orange-900" : "text-zinc-800 hover:bg-zinc-50"} disabled:text-zinc-500`}>
-      {(selected || inCart) && <Check size={16} aria-hidden="true" />}
-      {inCart ? "En el carrito" : selected ? "Seleccionada" : "Seleccionar"}
+  const viewer = useRef<HTMLDialogElement>(null);
+  const label = "Foto " + position;
+  return <li onContextMenu={event => event.preventDefault()}
+    className="relative aspect-[3/4] rounded-xl bg-zinc-100 [-webkit-touch-callout:none]">
+    <button disabled={failed} aria-label={"Ampliar foto " + position} onClick={() => viewer.current?.showModal()}
+      className="group grid h-full w-full place-items-center overflow-hidden rounded-xl">
+      {failed ? <span className="p-3 text-sm">Vista previa no disponible</span> :
+        <img src={src} alt={label} loading={position <= 4 ? "eager" : "lazy"} draggable={false}
+          onError={() => setFailed(true)} className="pointer-events-none h-full min-h-0 w-full select-none object-cover" />}
+      <span className="absolute inset-x-0 bottom-0 flex items-center justify-between rounded-b-xl bg-gradient-to-t from-black/75 to-transparent px-3 pb-3 pt-10 text-xs font-bold text-white">
+        {label}<ZoomIn size={18} aria-hidden="true" />
+      </span>
     </button>
+    <button aria-label={"Agregar al carrito · " + label} aria-pressed={inCart} disabled={!ready || (failed && !inCart)}
+      onClick={onSelect} className={"absolute right-2 top-2 grid size-11 place-items-center rounded-full shadow-md " +
+        (inCart ? "bg-orange-700 text-white ring-2 ring-white" : "bg-white text-zinc-500 hover:text-orange-700")}>
+      <Check size={23} strokeWidth={3} aria-hidden="true" />
+    </button>
+    <dialog ref={viewer} aria-label={label} className="fixed m-auto w-fit max-w-[96vw] rounded-2xl bg-zinc-950 text-white backdrop:bg-black/85">
+      <form method="dialog" className="flex items-center justify-between pl-4 text-sm font-bold">
+        {label}<button aria-label="Cerrar ampliación" className="grid size-12 place-items-center"><X /></button>
+      </form>
+      <img loading="lazy" src={src} alt={label} draggable={false} className="pointer-events-none max-h-[65dvh] w-[min(92vw,760px)] select-none object-contain" />
+      <button disabled={!ready} onClick={() => { onSelect(); viewer.current?.close(); }}
+        className="mx-auto my-4 block rounded-full bg-orange-700 px-6 py-3 text-sm font-bold">
+        {inCart ? "Quitar del carrito" : "Agregar al carrito"}
+      </button>
+    </dialog>
   </li>;
 }
 
 export function PublicPhotoPreviews({ sources, price, checkoutReady }: { sources: string[]; price: number | null; checkoutReady: boolean }) {
-  const [selected, setSelected] = useState<string[]>([]);
   const [cart, setCart] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
@@ -55,13 +69,10 @@ export function PublicPhotoPreviews({ sources, price, checkoutReady }: { sources
   }, [cart, loaded]);
 
   const items = sources.flatMap((src, index) => cart.includes(src) ? [{ src, position: index + 1 }] : []);
-  const selection = sources.filter(src => selected.includes(src) && !cart.includes(src));
-
-  function addSelected() {
-    if (!selection.length) return;
-    setCart(current => [...new Set([...current, ...selection])]);
-    setSelected([]);
-    setMessage(selection.length === 1 ? "Se agregó una foto al carrito." : `Se agregaron ${selection.length} fotos al carrito.`);
+  function toggle(src: string, position: number) {
+    setPaymentError("");
+    setCart(current => current.includes(src) ? current.filter(item => item !== src) : [...current, src]);
+    setMessage("Foto " + position + (cart.includes(src) ? " retirada del carrito." : " agregada al carrito."));
   }
 
   async function checkout() {
@@ -88,23 +99,26 @@ export function PublicPhotoPreviews({ sources, price, checkoutReady }: { sources
   }
 
   return <>
-    <div className="sticky top-0 z-10 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-      <span className="text-sm font-semibold text-zinc-700" aria-live="polite">{selection.length === 1 ? "1 foto seleccionada" : `${selection.length} fotos seleccionadas`}</span>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={!loaded || selection.length === 0} onClick={addSelected}
-          className="min-h-11 rounded-xl bg-orange-700 px-4 py-2 text-sm font-bold text-white hover:bg-orange-800 disabled:bg-zinc-200 disabled:text-zinc-600">
-          Agregar al carrito
-        </button>
-        <a href="#carrito-de-fotos" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-bold text-zinc-900 hover:bg-zinc-50">
-          <ShoppingCart size={17} aria-hidden="true" /> Carrito ({items.length})
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-950">
+      <span className="flex items-center gap-2"><Info size={18} className="shrink-0" />Toca una foto para ampliarla o marca el círculo para agregarla al carrito.</span>
+      {price && <strong>{clp.format(price)} CLP por foto</strong>}
+    </div>
+    <ul aria-label="Fotografías de la carrera" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+      {sources.map((src, index) => <PhotoPreview key={src} src={src} position={index + 1} ready={loaded && !paying}
+        inCart={cart.includes(src)} onSelect={() => toggle(src, index + 1)} />)}
+    </ul>
+    <div className="fixed inset-x-0 bottom-0 z-20 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] text-white backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+        <span role="status" className="sr-only">{message}</span>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-6">
+          <span className="text-xs text-zinc-300 sm:text-sm">{items.length === 1 ? "1 foto" : items.length + " fotos"} en el carrito</span>
+          {price && <strong className="text-sm sm:text-lg">Total {clp.format(price * items.length)}</strong>}
+        </div>
+        <a href="#carrito-de-fotos" className="flex min-h-12 items-center gap-2 rounded-full bg-orange-700 px-4 text-sm font-bold hover:bg-orange-800 sm:px-6">
+          <ShoppingCart size={18} aria-hidden="true" /> Ir al carrito
         </a>
       </div>
-      <span className="sr-only" role="status">{message}</span>
     </div>
-    <ul aria-label="Fotografías de la carrera" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {sources.map((src, index) => <PhotoPreview key={src} src={src} position={index + 1} selected={selected.includes(src)}
-        inCart={cart.includes(src)} onSelect={() => setSelected(current => current.includes(src) ? current.filter(item => item !== src) : [...current, src])} />)}
-    </ul>
     <section id="carrito-de-fotos" tabIndex={-1} aria-labelledby="photo-cart-heading" className="mt-8 scroll-mt-44 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-7">
       <h2 id="photo-cart-heading" className="text-xl font-black text-zinc-950">Carrito de compra</h2>
       {items.length ? <>
@@ -115,10 +129,7 @@ export function PublicPhotoPreviews({ sources, price, checkoutReady }: { sources
               Fotografía {position}
             </div>
             <button type="button" aria-label={`Quitar foto ${position} del carrito`} className="min-h-11 rounded-lg px-3 text-sm font-bold text-orange-800 hover:bg-orange-50"
-              onClick={() => {
-                setCart(current => current.filter(item => item !== src));
-                setMessage(`Se quitó la foto ${position} del carrito.`);
-              }}>Quitar</button>
+              disabled={paying} onClick={() => toggle(src, position)}>Quitar</button>
           </li>)}
         </ul>
         {price && <p className="mt-4 text-sm font-semibold text-zinc-900">Total de prueba {clp.format(items.length * price)} CLP · {clp.format(price)} por foto</p>}
