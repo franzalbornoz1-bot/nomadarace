@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ShoppingCart, X, ZoomIn, Info } from "lucide-react";
 
-const cartStorageKey = "nomada-race:photo-cart:v1";
 const clp = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" });
 
 
@@ -44,29 +43,22 @@ function PhotoPreview({ src, position, inCart, onSelect, ready }: {
 
 export function PublicPhotoPreviews({ sources, price, checkoutReady }: { sources: string[]; price: number | null; checkoutReady: boolean }) {
   const [cart, setCart] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
   const [paying, setPaying] = useState(false);
   const [paymentError, setPaymentError] = useState("");
 
   useEffect(() => {
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem(cartStorageKey) ?? "[]");
-      if (Array.isArray(saved)) setCart([...new Set(saved.filter((item): item is string => typeof item === "string"))]);
-    } catch {
-      // The cart still works for this visit when browser storage is unavailable.
+    // A browser history restore can reuse the entire page without remounting React.
+    function resetOnRestore(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      setCart([]);
+      setMessage("");
+      setPaymentError("");
+      setPaying(false);
     }
-    setLoaded(true);
+    window.addEventListener("pageshow", resetOnRestore);
+    return () => window.removeEventListener("pageshow", resetOnRestore);
   }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(cartStorageKey, JSON.stringify(cart));
-    } catch {
-      // Browser storage is optional.
-    }
-  }, [cart, loaded]);
 
   const items = sources.flatMap((src, index) => cart.includes(src) ? [{ src, position: index + 1 }] : []);
   function toggle(src: string, position: number) {
@@ -104,7 +96,7 @@ export function PublicPhotoPreviews({ sources, price, checkoutReady }: { sources
       {price && <strong>{clp.format(price)} CLP por foto</strong>}
     </div>
     <ul aria-label="Fotografías de la carrera" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-      {sources.map((src, index) => <PhotoPreview key={src} src={src} position={index + 1} ready={loaded && !paying}
+      {sources.map((src, index) => <PhotoPreview key={src} src={src} position={index + 1} ready={!paying}
         inCart={cart.includes(src)} onSelect={() => toggle(src, index + 1)} />)}
     </ul>
     <div className="fixed inset-x-0 bottom-0 z-20 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] text-white backdrop-blur">
