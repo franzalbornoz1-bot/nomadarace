@@ -1,33 +1,45 @@
 import Link from "next/link";
-import { ArrowRight, FolderPlus, Upload, Users } from "lucide-react";
+import { ArrowRight, FolderOpen, FolderPlus, Upload } from "lucide-react";
+import { albumDate } from "@/lib/album-form";
 import { requirePortalMember } from "@/lib/portal-access";
 
 export default async function Page() {
-  const { member } = await requirePortalMember();
+  const { client, member } = await requirePortalMember();
   const name = member.email.split("@")[0];
-  return <div className="mx-auto max-w-5xl">
-    <p className="text-xs font-bold uppercase tracking-[.2em] text-orange-600">Portal del fotógrafo</p>
-    <h1 className="mt-4 break-words text-3xl font-bold tracking-tight sm:text-5xl">Hola {name}<span className="text-orange-600">.</span></h1>
-    <p className="mt-4 text-lg text-zinc-600">Bienvenido a tu portal de fotógrafo.</p>
-    <Link href="/home-2/panel/albumes" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-3 text-sm font-semibold text-orange-700 hover:bg-orange-50">Ver todos los álbumes <ArrowRight size={16} aria-hidden="true" /></Link>
-    <section className="mt-12" aria-labelledby="start-heading">
-      <h2 id="start-heading" className="text-xl font-bold">¿Qué quieres hacer hoy?</h2>
-      <p className="mt-2 text-sm text-zinc-500">Crea un álbum para una nueva jornada o agrega fotografías a uno que ya tengas.</p>
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
-        <Link href="/home-2/panel/albumes/nuevo" className="group flex min-h-72 flex-col rounded-3xl border border-orange-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-orange-500 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">
-          <span className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange-600"><FolderPlus size={28} aria-hidden="true" /></span>
-          <h3 className="text-2xl font-bold">Crear álbum nuevo</h3>
-          <p className="mt-3 max-w-sm text-sm leading-6 text-zinc-500">Organiza una nueva carrera. Define los datos de tu álbum y prepáralo para recibir fotografías.</p>
-          <span className="mt-8 flex items-center gap-2 font-semibold text-orange-600">Crear álbum <ArrowRight size={18} aria-hidden="true" /></span>
-        </Link>
-        <Link href="/home-2/panel/cargar" className="group flex min-h-72 flex-col rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-orange-500 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">
-          <span className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-700"><Upload size={28} aria-hidden="true" /></span>
-          <h3 className="text-2xl font-bold">Cargar fotos nuevas</h3>
-          <p className="mt-3 max-w-sm text-sm leading-6 text-zinc-500">Elige un álbum existente para agregar las fotografías de tu última cobertura.</p>
-          <span className="mt-8 flex items-center gap-2 font-semibold text-orange-600">Elegir álbum <ArrowRight size={18} aria-hidden="true" /></span>
-        </Link>
-      </div>
-    </section>
-    {member.role === "superadmin" && <Link href="/home-2/panel/usuarios" className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 hover:text-orange-700"><Users size={17} aria-hidden="true" /> Administrar accesos del equipo <ArrowRight size={15} aria-hidden="true" /></Link>}
+  const { data: albums, error } = await client.from("albums").select("id,title,event_date")
+    .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(3);
+
+  return <div className="mx-auto max-w-6xl">
+    <h1 className="break-words text-3xl font-black tracking-tight sm:text-5xl">Hola, {name}<span className="text-orange-600">.</span></h1>
+    <p className="mt-3 text-base text-zinc-600">Bienvenido a tu portal de fotógrafo.</p>
+    <div className="mt-8 grid items-start gap-5 xl:grid-cols-[1.2fr_1fr]">
+      <section className="rounded-3xl bg-[#222428] p-6 text-white sm:p-8" aria-labelledby="manage-albums">
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-orange-400/15 text-orange-300"><FolderPlus size={23} aria-hidden="true" /></div>
+        <h2 id="manage-albums" className="mt-5 text-2xl font-black sm:text-3xl">Gestiona tus álbumes</h2>
+        <p className="mt-3 max-w-sm text-sm leading-6 text-zinc-300">Crea un álbum para una carrera o carga fotos en uno existente.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/home-2/panel/albumes/nuevo" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-orange-500 px-4 text-sm font-bold text-zinc-950 hover:bg-orange-400">
+            Crear álbum nuevo <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <Link href="/home-2/panel/cargar" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/30 px-4 text-sm font-bold hover:bg-white/10">
+            <Upload size={16} aria-hidden="true" /> Cargar fotos nuevas
+          </Link>
+        </div>
+      </section>
+      <section className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-7" aria-labelledby="recent-albums">
+        <h2 id="recent-albums" className="text-xl font-black">Álbumes recientes</h2>
+        {error ? <p role="alert" className="mt-4 text-sm text-zinc-600">No pudimos consultar los álbumes recientes.</p> :
+          albums?.length ? <ul className="mt-3 divide-y divide-zinc-200">
+            {albums.map(album => <li key={album.id}>
+              <Link href={`/home-2/panel/albumes/${album.id}`} className="flex items-center gap-3 py-3 hover:text-orange-800">
+                <FolderOpen size={19} className="shrink-0 text-orange-700" aria-hidden="true" />
+                <span className="min-w-0 flex-1 break-words text-sm font-bold">{album.title}<span className="mt-1 block text-xs font-normal text-zinc-500">{albumDate(album.event_date)}</span></span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </li>)}
+          </ul> : <p className="mt-4 text-sm text-zinc-600">Todavía no hay álbumes.</p>}
+        <Link href="/home-2/panel/albumes" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-orange-800 hover:underline">Ver todos los álbumes <ArrowRight size={16} aria-hidden="true" /></Link>
+      </section>
+    </div>
   </div>;
 }
