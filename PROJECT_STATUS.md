@@ -218,3 +218,6 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 - Cuadrícula de dos a cuatro columnas, ampliación de la vista con marca de agua, selección directa y total fijo. Sin reconocimiento facial. TypeScript y git diff --check correctos. Despliegue automático desde develop. Pago de prueba pendiente de credenciales.
 - El álbum utiliza PublicHeader de la portada con menú móvil y selector de tema. TypeScript y git diff --check correctos.
 - El carrito del álbum solo vive en memoria durante la visita. Se ignoran selecciones anteriores y se reinicia al restaurar desde caché del navegador. TypeScript y git diff --check correctos.
+
+## Catálogo de desarrollo
+- /fotos desde Inicio. Filtros de nombre, mes y lugar. El panel controla catalog_visible. Migración 20261215190000 aplicada en Supabase dev. RLS anónima comprobada con una ficha visible de dos y descripción inaccesible. TypeScript correcto. Solo el piloto tiene galería y portada fotográfica. Retirar la ficha no revoca el enlace directo.

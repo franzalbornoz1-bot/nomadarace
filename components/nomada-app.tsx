@@ -338,7 +338,7 @@ function HomePage({ featuredPhotoAlbum, showAlbumDirectory }: { featuredPhotoAlb
             Ver las fotos <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         </div>}
-        {showAlbumDirectory && <Link href="/home-2/panel/albumes" className="mt-4 inline-flex min-h-12 items-center gap-3 rounded-xl border border-orange-200 bg-white px-5 py-3 font-bold text-orange-800 transition hover:border-orange-400 hover:bg-orange-50">
+        {showAlbumDirectory && <Link href="/fotos" className="mt-4 inline-flex min-h-12 items-center gap-3 rounded-xl border border-orange-200 bg-white px-5 py-3 font-bold text-orange-800 transition hover:border-orange-400 hover:bg-orange-50">
           Ver todos los álbumes <ArrowRight className="h-5 w-5" aria-hidden="true" />
         </Link>}
       </section>}
