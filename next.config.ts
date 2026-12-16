@@ -5,6 +5,10 @@ const pilotOrigin = process.env.NOMADA_APP_ENV === "development" && process.env.
   ? new URL(process.env.NOMADA_PILOT_URL).origin
   : "";
 
+const coverSource = process.env.NOMADA_APP_ENV === "development"
+  ? "https://ijizlwmwcudqnhyxqito.supabase.co/storage/v1/object/sign/album-covers/"
+  : "";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -19,7 +23,7 @@ const nextConfig: NextConfig = {
       "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
-      ["img-src 'self' data: blob: https://images.unsplash.com https://www.google-analytics.com", pilotOrigin].filter(Boolean).join(" "),
+      ["img-src 'self' data: blob: https://images.unsplash.com https://www.google-analytics.com", pilotOrigin, coverSource].filter(Boolean).join(" "),
       ["connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com", pilotOrigin].filter(Boolean).join(" "),
       "worker-src 'self' blob:",
       "upgrade-insecure-requests",
