@@ -281,7 +281,7 @@ function PublicShell({ children }: { children: React.ReactNode }) { const pathna
 
 type FeaturedPhotoAlbum = { title: string; href: string };
 
-function HomePage({ featuredPhotoAlbum }: { featuredPhotoAlbum?: FeaturedPhotoAlbum }) {
+function HomePage({ featuredPhotoAlbum, showAlbumDirectory }: { featuredPhotoAlbum?: FeaturedPhotoAlbum; showAlbumDirectory?: boolean }) {
   const today = useChileToday();
   const effectiveToday = today ?? chileTodayKey();
   const upcomingRaces = calendarRaces
@@ -328,8 +328,8 @@ function HomePage({ featuredPhotoAlbum }: { featuredPhotoAlbum?: FeaturedPhotoAl
         </div>
       </section>
 
-      {featuredPhotoAlbum && <section className="mx-auto max-w-7xl px-5 pt-8 lg:px-8" aria-label="Nuevo álbum de fotos">
-        <div className="flex flex-col items-start gap-5 rounded-3xl border border-orange-200 bg-[#FFF0E8] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      {(featuredPhotoAlbum || showAlbumDirectory) && <section className="mx-auto max-w-7xl px-5 pt-8 lg:px-8" aria-label="Álbumes de fotos">
+        {featuredPhotoAlbum && <div className="flex flex-col items-start gap-5 rounded-3xl border border-orange-200 bg-[#FFF0E8] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="text-xs font-black uppercase tracking-widest text-orange-700">Las fotos de esta carrera ya están listas</p>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-zinc-950 sm:text-3xl">{featuredPhotoAlbum.title}</h2>
@@ -337,7 +337,10 @@ function HomePage({ featuredPhotoAlbum }: { featuredPhotoAlbum?: FeaturedPhotoAl
           <Link href={featuredPhotoAlbum.href} className="inline-flex min-h-12 shrink-0 items-center gap-3 rounded-xl bg-orange-600 px-5 py-3 font-bold text-white hover:bg-orange-700">
             Ver las fotos <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
-        </div>
+        </div>}
+        {showAlbumDirectory && <Link href="/home-2/panel/albumes" className="mt-4 inline-flex min-h-12 items-center gap-3 rounded-xl border border-orange-200 bg-white px-5 py-3 font-bold text-orange-800 transition hover:border-orange-400 hover:bg-orange-50">
+          Ver todos los álbumes <ArrowRight className="h-5 w-5" aria-hidden="true" />
+        </Link>}
       </section>}
 
       <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20"><SectionHeading title="Revive la carrera" copy="Tus recuerdos ya están listos. Busca y compra las fotos de las carreras que vivimos juntos." /><Link href={PHOTO_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackAction("photo_search_click", { placement: "revive_races_featured", event: "Gana Chile", destination: "photo_store" })} className="group mb-4 flex min-h-28 w-full items-center justify-between gap-4 rounded-3xl bg-orange-500 px-6 py-6 text-white shadow-[0_16px_36px_rgba(254,92,19,.25)] transition hover:bg-orange-600 sm:px-8"><span className="flex flex-col gap-1"><span className="text-xs font-black uppercase tracking-[.16em] text-white">Fotos disponibles</span><span className="text-3xl font-black leading-tight tracking-[-.05em] text-white sm:text-4xl">Gana Chile</span></span><ArrowRight className="h-7 w-7 shrink-0 text-white transition group-hover:translate-x-1" /></Link><div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">{reviveRaces.map(race => <PhotoRaceNameCard key={`${race.month}-${race.day}-${race.name}`} race={race} photoUrl={racePhotoLinks[race.name]} />)}</div><div className="mt-6"><Link href={PHOTO_STORE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-orange-500 px-7 py-4 text-base font-black text-white shadow-[0_12px_28px_rgba(249,115,22,.22)] transition hover:bg-orange-600 sm:text-lg" onClick={() => trackAction("photo_search_click", { placement: "revive_races", destination: "photo_store" })}>Ver todas las fotos <ArrowRight className="h-5 w-5" /></Link></div></section>
@@ -1462,7 +1465,7 @@ function BlogHub() { return <RunnerContentHub />; }
 
 function GuideArticle({ guide }: { guide: Guide }) { const current = guides.findIndex(item => item.slug === guide.slug); const recommendations = [guides[(current + 1) % guides.length], guides[(current + 2) % guides.length]]; return <PublicShell><article><header className="relative isolate overflow-hidden bg-zinc-950 text-white"><img src={guide.image} alt={guide.imageAlt} className="absolute inset-0 h-full w-full object-cover opacity-35" /><div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/85 to-zinc-950/30" /><div className="relative mx-auto max-w-5xl px-5 py-16 sm:py-28 lg:px-8"><Link href="/blog" className="text-sm font-bold text-zinc-300 hover:text-white">← Volver al blog</Link><p className="mt-10 text-xs font-black uppercase tracking-[.2em] text-orange-300">{guide.category} · {guide.readTime}</p><h1 className="mt-5 max-w-4xl text-5xl font-black leading-[.9] tracking-[-.08em] sm:text-7xl">{guide.title}</h1><p className="mt-7 max-w-2xl text-lg leading-8 text-zinc-200">{guide.description}</p><p className="mt-8 text-sm font-semibold text-zinc-400">Autor: <a href="https://nomadarace.cl" className="text-zinc-200 underline decoration-orange-400/70 underline-offset-4 transition hover:text-white">Nómada Race · nomadarace.cl</a> · {getBlogPublicationDate(guide.slug).label}</p></div></header><div className="mx-auto max-w-5xl px-5 py-14 sm:py-16 lg:px-8"><div className="max-w-3xl text-[1.0625rem] leading-8 text-zinc-700"><p className="text-xl leading-8 text-zinc-600">Esta guía entrega orientación general para corredores recreativos. Ajusta la carga según tu experiencia y pide apoyo profesional si tienes dolor persistente, una lesión o una condición de salud.</p>{guide.sections.map((section, index) => <section key={section.title} className="mt-12"><h2 className="text-3xl font-black tracking-[-.055em] text-zinc-950">{index + 1}. {section.title}</h2><p className="mt-4">{section.copy}</p>{section.tip && <div className="mt-7 rounded-3xl border border-orange-100 bg-orange-50 p-6"><h3 className="text-lg font-black text-zinc-950">{section.tipTitle}</h3><p className="mt-2 text-base leading-7 text-zinc-600">{section.tip}</p></div>}</section>)}<section className="mt-12 rounded-[1.75rem] bg-zinc-950 p-7 text-white"><h2 className="text-2xl font-black tracking-[-.05em]">La constancia gana a la perfección.</h2><p className="mt-3 leading-7 text-zinc-300">El mejor plan es el que puedes sostener. Avanza de forma gradual y consulta a un profesional de salud, nutrición o movimiento cuando necesites una recomendación personal.</p></section><section className="mt-12 border-t border-zinc-200 pt-10"><h2 className="text-2xl font-black tracking-[-.05em] text-zinc-950">Fuentes para seguir aprendiendo</h2><ul className="mt-5 grid gap-3 text-sm leading-6 text-zinc-600">{guide.sources.map(([label, href]) => <li key={href}><a className="font-bold text-orange-600 hover:underline" href={href} target="_blank" rel="noreferrer">{label}</a></li>)}</ul></section></div></div><section className="border-t border-zinc-200 bg-white"><div className="mx-auto max-w-5xl px-5 py-14 lg:px-8"><p className="text-xs font-black uppercase tracking-[.18em] text-orange-600">SIGUE LEYENDO</p><h2 className="mt-3 text-3xl font-black tracking-[-.06em] text-zinc-950">Artículos que te pueden servir después.</h2><div className="mt-7 grid gap-5 md:grid-cols-2">{recommendations.map(item => <Link key={item.slug} href={`/blog/${item.slug}`} className="group rounded-[1.75rem] border border-zinc-200 bg-[#f7f8fa] p-6 transition hover:-translate-y-1 hover:border-orange-200"><p className="text-xs font-black uppercase tracking-[.15em] text-orange-600">{item.category}</p><h3 className="mt-3 text-2xl font-black leading-tight text-zinc-950">{item.title}</h3><p className="mt-3 text-sm leading-6 text-zinc-600">{item.description}</p><span className="mt-5 flex items-center gap-2 text-sm font-black text-zinc-950 group-hover:text-orange-600">Leer siguiente <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span></Link>)}</div></div></section></article></PublicShell>; }
 
-export function NomadaApp({ initialCalendarDate, featuredPhotoAlbum }: { initialCalendarDate?: string; featuredPhotoAlbum?: FeaturedPhotoAlbum } = {}) {
+export function NomadaApp({ initialCalendarDate, featuredPhotoAlbum, showAlbumDirectory }: { initialCalendarDate?: string; featuredPhotoAlbum?: FeaturedPhotoAlbum; showAlbumDirectory?: boolean } = {}) {
   const path = usePathname();
   useEffect(() => {
     const protectStockImages = (event: MouseEvent) => {
@@ -1515,5 +1518,5 @@ export function NomadaApp({ initialCalendarDate, featuredPhotoAlbum }: { initial
   if (path === "/contacto") return <PublicInfoPage kind="contacto" />;
   if (path === "/privacidad") return <LegalPage kind="privacidad" />;
   if (path === "/terminos") return <LegalPage kind="terminos" />;
-  return <HomePage featuredPhotoAlbum={featuredPhotoAlbum} />;
+  return <HomePage featuredPhotoAlbum={featuredPhotoAlbum} showAlbumDirectory={showAlbumDirectory} />;
 }

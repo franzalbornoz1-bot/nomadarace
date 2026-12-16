@@ -1,4 +1,5 @@
 import { publicPhotoAlbum } from "@/lib/public-photo-album";
+import { portalEnabled } from "@/lib/portal-environment";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { NomadaApp } from "@/components/nomada-app";
@@ -233,5 +234,6 @@ export default async function CatchAllPage({ params }: CatchAllPageProps) {
     },
   } : null;
   const album = path.length === 0 ? publicPhotoAlbum() : null;
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />{eventSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema) }} />}{profileSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema) }} />}<NomadaApp featuredPhotoAlbum={album ? { title: album.title, href: album.href } : undefined} /></>;
+  const showAlbumDirectory = path.length === 0 && process.env.NOMADA_APP_ENV === "development" && portalEnabled();
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />{eventSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema) }} />}{profileSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema) }} />}<NomadaApp featuredPhotoAlbum={album ? { title: album.title, href: album.href } : undefined} showAlbumDirectory={showAlbumDirectory} /></>;
 }
