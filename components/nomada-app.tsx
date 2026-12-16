@@ -281,6 +281,19 @@ function PublicShell({ children }: { children: React.ReactNode }) { const pathna
 
 type FeaturedPhotoAlbum = { title: string; href: string };
 
+function FeaturedCover() {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/fotos/portada", { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (data?.url) setUrl(data.url); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  return url ? <img src={url} alt="" width={112} height={112} loading="lazy" className="size-28 rounded-2xl object-cover" /> : null;
+}
+
 function HomePage({ featuredPhotoAlbum, showAlbumDirectory }: { featuredPhotoAlbum?: FeaturedPhotoAlbum; showAlbumDirectory?: boolean }) {
   const today = useChileToday();
   const effectiveToday = today ?? chileTodayKey();
@@ -330,7 +343,8 @@ function HomePage({ featuredPhotoAlbum, showAlbumDirectory }: { featuredPhotoAlb
 
       {(featuredPhotoAlbum || showAlbumDirectory) && <section className="mx-auto max-w-7xl px-5 pt-8 lg:px-8" aria-label="Álbumes de fotos">
         {featuredPhotoAlbum && <div className="flex flex-col items-start gap-5 rounded-3xl border border-orange-200 bg-[#FFF0E8] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div>
+          <FeaturedCover />
+          <div className="flex-1">
             <p className="text-xs font-black uppercase tracking-widest text-orange-700">Las fotos de esta carrera ya están listas</p>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-zinc-950 sm:text-3xl">{featuredPhotoAlbum.title}</h2>
           </div>

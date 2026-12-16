@@ -221,3 +221,6 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 
 ## Catálogo de desarrollo
 - /fotos desde Inicio. Filtros de nombre, mes y lugar. El panel controla catalog_visible. Migración 20261215190000 aplicada en Supabase dev. RLS anónima comprobada con una ficha visible de dos y descripción inaccesible. TypeScript correcto. Solo el piloto tiene galería y portada fotográfica. Retirar la ficha no revoca el enlace directo.
+
+## Portadas de álbum en desarrollo
+- Alta y edición con recorte central, vista previa, 640 px y WebP de hasta 120 KB. Catálogo e Inicio usan enlaces temporales. Migración 20261215200000 aplicada en desarrollo. Sharp ya instalado, fijado como dependencia directa. TypeScript y diff correctos. Prueba sintética rechazó 639 px y produjo 109444 bytes con 640 px. Pendiente validar carga completa en navegador.

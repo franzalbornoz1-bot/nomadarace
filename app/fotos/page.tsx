@@ -18,7 +18,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const { q, mes, lugar } = await searchParams;
   const term = (v: unknown) => typeof v === "string" ? v.trim().slice(0,160) : "";
   const normalize = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  const { data, error } = await client.from("albums").select("id,title,event_date,location")
+  const { data, error } = await client.from("albums").select("id,title,event_date,location,cover_path")
     .order("event_date",{ascending:false,nullsFirst:false}).order("title");
   const rows = data ?? [];
   const options = (values: string[]) => [...new Set(values.filter(Boolean))];
@@ -27,8 +27,11 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const results = rows.filter(row => normalize(row.title).includes(normalize(term(q))) &&
     (!term(mes) || row.event_date?.startsWith(term(mes))) && (!term(lugar) || row.location === lugar));
   const album = publicPhotoAlbum();
-  const cover = album && results.some(row => row.id === album.pilot.album)
+  const cover = album && results.some(row => row.id === album.pilot.album && !row.cover_path)
     ? await publicPhotoIds(album.pilot).then(ids => ids[0]).catch(() => null) : null;
+  const paths = results.flatMap(row => row.cover_path ? [row.cover_path] : []);
+  const signed = paths.length ? (await client.storage.from("album-covers").createSignedUrls(paths, 3600)).data : [];
+  const covers = new Map(signed?.map(item => [item.path, item.signedUrl]));
   const field = "min-w-0 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm";
   return <>
     <PublicHeader />
@@ -56,9 +59,10 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
         <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {results.map(row => {
             const gallery = album?.pilot.album === row.id ? album : null;
+            const src = covers.get(row.cover_path) || (gallery && cover ? gallery.href+"/imagen/"+cover : null);
             const card = <>
               <div className="relative grid aspect-square place-items-center overflow-hidden bg-zinc-900">
-                {gallery && cover ? <img src={gallery.href+"/imagen/"+cover} draggable={false} alt="" className="absolute inset-0 h-full w-full object-cover" /> :
+                {src ? <img loading="lazy" decoding="async" width={640} height={640} src={src} draggable={false} alt="" className="absolute inset-0 h-full w-full object-cover" /> :
                   <img src="/nomada-race-mark-light.png" alt="" className="w-1/2" />}
                 <span className="absolute left-3 top-3 rounded-full bg-white p-2 text-orange-700"><Images size={18}/></span>
               </div>
