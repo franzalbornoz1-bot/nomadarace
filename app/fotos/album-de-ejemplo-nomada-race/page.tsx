@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PublicHeader } from "@/components/nomada-app";
 import { notFound } from "next/navigation";
 import { PublicPhotoPreviews } from "@/components/public-photo-previews";
 import { publicPhotoIds } from "@/lib/photo-pilot";
@@ -22,12 +22,7 @@ export default async function PublicAlbumPage() {
     ids = null;
   }
   return <main className="min-h-screen bg-white">
-    <header className="border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-8">
-        <Link href="/" aria-label="Inicio de Nómada Race"><img src="/nomada-race-wordmark-day.png" alt="Nómada Race" className="h-9 w-auto" /></Link>
-        <Link href="/" className="text-sm font-bold text-zinc-700 hover:text-orange-700">← Volver al inicio</Link>
-      </div>
-    </header>
+    <PublicHeader />
     <section className="mx-auto max-w-6xl px-3 pb-32 pt-8 sm:px-6 sm:pt-12">
       <div className="mb-8 text-center"><p className="text-xs font-black uppercase tracking-widest text-orange-700">Fotos de la carrera</p>
       <h1 className="mt-3 text-2xl font-black tracking-tight text-zinc-950 sm:text-4xl">{album.title}</h1>

@@ -228,7 +228,7 @@ function EventCard({ event, priority = false }: { event: RaceEvent; priority?: b
   </article>;
 }
 
-function PublicHeader() {
+export function PublicHeader() {
   const [open, setOpen] = useState(false);
   const showPhotographerLogin = process.env.NEXT_PUBLIC_PHOTOGRAPHER_PORTAL_ENABLED === "true";
   const photographerLoginUrl = "https://nomada-race-dev.vercel.app/home-2/fotografo/login";
