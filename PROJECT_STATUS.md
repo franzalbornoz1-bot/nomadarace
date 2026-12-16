@@ -229,3 +229,6 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 
 ## Checkout Pro Orders · desarrollo
 - Nomada Race Dev creada. Webhook de prueba Order guardado. Se reemplazó Preferences por Orders en checkout y webhook. Validación en lib/checkout-order.ts. TypeScript, diff y diez casos sintéticos correctos. Falta configurar secretos en Vercel, validar firma, respuesta real de Orders y pago de prueba. Los reembolsos parciales no se contabilizan todavía.
+
+## 16 diciembre · Prueba de Orders
+- Las tres variables sensibles existen. Despliegue dpl_AsaR8kYPJ3TcEvhdP5XoQtbRPudP devolvió HTTP 200 y enlace de checkout chileno. Sin cobro. Primer simulador falló. Se cambia acuse HTTP 204 a 200 y se registra la etapa sin datos personales. TypeScript correcto.
