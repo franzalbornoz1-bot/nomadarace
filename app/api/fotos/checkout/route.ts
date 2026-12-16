@@ -1,3 +1,4 @@
+import { testOrderId } from "@/lib/checkout-order";
 import { albumIdIsValid } from "@/lib/album-form";
 import { checkoutSite, mercadoPagoTest, paymentApi } from "@/lib/mercado-pago-test";
 import { publicPhotoAlbum } from "@/lib/public-photo-album";
@@ -34,25 +35,24 @@ export async function POST(request: Request) {
     });
     if (error || typeof order !== "string") throw new Error("Order unavailable");
     const back = checkoutSite + album.href + "/pago";
-    const expires = new Date(Date.now() + 30 * 60 * 1000).toISOString();
-    const res = await fetch(`${paymentApi}/checkout/preferences`, {
+    const res = await fetch(paymentApi + "/v1/orders", {
       method: "POST",
-      headers: { Authorization: `Bearer ${settings.token}`, "Content-Type": "application/json" },
+      headers: { Authorization: "Bearer " + settings.token, "Content-Type": "application/json", "X-Idempotency-Key": order },
       body: JSON.stringify({
-        items: [{ id: album.pilot.album, title: `Fotografías de ${album.title}`, quantity: ids.length, unit_price: settings.price, currency_id: "CLP" }],
+        type: "online", processing_mode: "manual",
+        total_amount: String(ids.length * settings.price),
+        items: [{ title: "Fotografías de " + album.title, quantity: ids.length, unit_price: String(settings.price) }],
         external_reference: order,
-        back_urls: { success: back, pending: back, failure: back },
-        auto_return: "approved",
-        expires: true,
-        expiration_date_to: expires,
+        config: { online: { success_url: back, pending_url: back, failure_url: back, auto_return: "approved" } },
+        expiration_time: "PT30M",
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) throw new Error("Preference unavailable");
-    const { init_point } = await res.json();
-    if (typeof init_point !== "string") throw new Error("Missing redirect");
-    const destination = new URL(init_point);
+    if (!res.ok) throw new Error("Order unavailable");
+    const { id, checkout_url } = await res.json();
+    if (!testOrderId.test(id) || typeof checkout_url !== "string") throw new Error("Missing test order");
+    const destination = new URL(checkout_url);
     if (destination.protocol !== "https:" || !/^(?:www\.|sandbox\.)?mercadopago\.(?:cl|com(?:\.ar)?)$/.test(destination.hostname)) throw new Error("Invalid redirect");
     return Response.json({ url: destination.href });
   } catch {

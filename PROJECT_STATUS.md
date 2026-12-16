@@ -226,3 +226,6 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 - Alta y edición con recorte central, vista previa, 640 px y WebP de hasta 120 KB. Catálogo e Inicio usan enlaces temporales. Migración 20261215200000 aplicada en desarrollo. Sharp ya instalado, fijado como dependencia directa. TypeScript y diff correctos. Prueba sintética rechazó 639 px y produjo 109444 bytes con 640 px. Pendiente validar carga completa en navegador.
 - Despliegue d7dea65. Carga sintética de 900 × 700 en borrador temporal privado guardada como WebP de 814 bytes. Campo de creación verificado. Se ajusta img-src exclusivamente para las portadas firmadas de desarrollo tras detectar bloqueo al reabrir.
 - Álbumes del fotógrafo y selector de carga muestran portadas cuadradas con enlaces firmados por página y un indicador para álbumes sin portada. TypeScript y git diff --check correctos.
+
+## Checkout Pro Orders · desarrollo
+- Nomada Race Dev creada. Webhook de prueba Order guardado. Se reemplazó Preferences por Orders en checkout y webhook. Validación en lib/checkout-order.ts. TypeScript, diff y diez casos sintéticos correctos. Falta configurar secretos en Vercel, validar firma, respuesta real de Orders y pago de prueba. Los reembolsos parciales no se contabilizan todavía.
