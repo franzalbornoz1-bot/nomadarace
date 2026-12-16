@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, ShoppingCart } from "lucide-react";
 
 const cartStorageKey = "nomada-race:photo-cart:v1";
+const clp = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" });
 
 function PhotoPreview({ src, position, selected, inCart, onSelect }: {
   src: string; position: number; selected: boolean; inCart: boolean; onSelect: () => void;
@@ -26,11 +27,13 @@ function PhotoPreview({ src, position, selected, inCart, onSelect }: {
   </li>;
 }
 
-export function PublicPhotoPreviews({ sources }: { sources: string[] }) {
+export function PublicPhotoPreviews({ sources, price, checkoutReady }: { sources: string[]; price: number | null; checkoutReady: boolean }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [cart, setCart] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
 
   useEffect(() => {
     try {
@@ -59,6 +62,29 @@ export function PublicPhotoPreviews({ sources }: { sources: string[] }) {
     setCart(current => [...new Set([...current, ...selection])]);
     setSelected([]);
     setMessage(selection.length === 1 ? "Se agregó una foto al carrito." : `Se agregaron ${selection.length} fotos al carrito.`);
+  }
+
+  async function checkout() {
+    if (!checkoutReady || paying || items.length === 0) return;
+    setPaying(true);
+    setPaymentError("");
+    try {
+      const response = await fetch("/api/fotos/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: items.map(({ src }) => src.split("/").at(-1)) }),
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.url !== "string") {
+        setPaymentError(typeof result.error === "string" ? result.error : "No pudimos abrir el pago.");
+        return;
+      }
+      window.location.assign(result.url);
+    } catch {
+      setPaymentError("No pudimos abrir el pago. Inténtalo nuevamente.");
+    } finally {
+      setPaying(false);
+    }
   }
 
   return <>
@@ -95,7 +121,12 @@ export function PublicPhotoPreviews({ sources }: { sources: string[] }) {
               }}>Quitar</button>
           </li>)}
         </ul>
-        <p className="mt-3 text-sm text-zinc-600">El pago aún no está disponible.</p>
+        {price && <p className="mt-4 text-sm font-semibold text-zinc-900">Total de prueba {clp.format(items.length * price)} CLP · {clp.format(price)} por foto</p>}
+        {checkoutReady ? <button type="button" disabled={paying} onClick={checkout}
+          className="mt-4 min-h-12 rounded-xl bg-orange-700 px-5 font-bold text-white hover:bg-orange-800 disabled:opacity-60">
+          {paying ? "Abriendo Mercado Pago…" : "Pagar con Mercado Pago (prueba)"}
+        </button> : <p className="mt-3 text-sm text-zinc-600">Mercado Pago de prueba está pendiente de configurar.</p>}
+        {paymentError && <p role="alert" className="mt-3 text-sm text-red-800">{paymentError}</p>}
       </> : <p className="mt-3 text-sm text-zinc-600">Tu carrito está vacío.</p>}
     </section>
   </>;

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PublicPhotoPreviews } from "@/components/public-photo-previews";
 import { publicPhotoIds } from "@/lib/photo-pilot";
 import { publicPhotoAlbum } from "@/lib/public-photo-album";
+import { mercadoPagoTest, testPhotoPrice } from "@/lib/mercado-pago-test";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -33,7 +34,7 @@ export default async function PublicAlbumPage() {
       <p className="mb-8 mt-3 text-sm text-zinc-600">Vistas previas con marca de agua.</p>
       {ids === null ? <p role="alert" className="rounded-xl bg-white p-5 text-zinc-700">La galería está temporalmente no disponible. Vuelve a intentarlo en un momento.</p> :
         ids.length === 0 ? <p className="rounded-xl bg-white p-5 text-zinc-700">Todavía no hay fotos en este álbum.</p> :
-        <PublicPhotoPreviews sources={ids.map(id => `${album.href}/imagen/${id}`)} />}
+        <PublicPhotoPreviews sources={ids.map(id => `${album.href}/imagen/${id}`)} price={testPhotoPrice()} checkoutReady={Boolean(mercadoPagoTest())} />}
     </section>
   </main>;
 }

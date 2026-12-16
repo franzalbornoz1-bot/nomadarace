@@ -207,3 +207,9 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 ## Acceso con usuario y contraseña en desarrollo
 
 - Se agrega un formulario para Chris con validación mediante Supabase Auth. La cuenta interna usa el rol Administrador. La contraseña se configura en el panel de Supabase y no está en el código.
+
+## Ventas y Mercado Pago de prueba
+
+- El portal de desarrollo tiene el informe Ventas con pedidos pagados, fotos vendidas e ingresos brutos por mes en horario de Chile. Los pedidos reembolsados se excluyen y los de prueba se mantienen separados.
+- Precio de prueba aprobado: $3.000 CLP por foto. La preferencia de Checkout Pro usa el precio de servidor. El webhook valida firma y confirma el pago consultando la API de Mercado Pago.
+- Pendiente configurar credenciales de prueba y probar pago y notificación con cuentas de prueba. Entrega de originales y cobros reales quedan por integrar.

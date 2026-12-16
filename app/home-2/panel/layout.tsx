@@ -26,6 +26,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <nav aria-label="Portal" className="mt-8 flex flex-wrap gap-4 md:flex-col">
         <Link href="/home-2/panel">Inicio</Link>
         <Link href="/home-2/panel/albumes">Álbumes</Link>
+        <Link href="/home-2/panel/ventas">Ventas</Link>
         <Link href="/home-2/panel/albumes/nuevo">Crear álbum nuevo</Link>
         <Link href="/home-2/panel/cargar">Cargar fotos nuevas</Link>
         {member.role === "superadmin" && <Link href="/home-2/panel/usuarios">Usuarios</Link>}
