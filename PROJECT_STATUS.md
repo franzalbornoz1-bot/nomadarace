@@ -232,3 +232,4 @@ Comprobado tras login del propietario en área de clientes y cPanel. Servicio as
 
 ## 16 diciembre · Prueba de Orders
 - Las tres variables sensibles existen. Despliegue dpl_AsaR8kYPJ3TcEvhdP5XoQtbRPudP devolvió HTTP 200 y enlace de checkout chileno. Sin cobro. Primer simulador falló. Se cambia acuse HTTP 204 a 200 y se registra la etapa sin datos personales. TypeScript correcto.
+- 704bf10 recibió el simulador con HTTP 401 por firma. Se verifica también el identificador original de Orders y se eliminan espacios exteriores del secreto. Se mantiene HMAC obligatorio.

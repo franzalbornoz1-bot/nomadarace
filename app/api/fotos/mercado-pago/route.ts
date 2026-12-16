@@ -12,7 +12,8 @@ export async function POST(request: Request) {
   const settings = mercadoPagoTest();
   if (!settings) return new Response(null, { status: 503 });
   const params = new URL(request.url).searchParams;
-  const id = (params.get("data.id") ?? "").toUpperCase();
+  const rawId = params.get("data.id") ?? "";
+  const id = rawId.toUpperCase();
   const requestId = request.headers.get("x-request-id") ?? "";
   const signature = new Map((request.headers.get("x-signature") ?? "").split(",").map(part => {
     const [key, value] = part.trim().split("=", 2);
@@ -22,8 +23,13 @@ export async function POST(request: Request) {
   const hash = signature.get("v1") ?? "";
   if (!testOrderId.test(id) || !/^[\w-]{1,128}$/.test(requestId) || !/^\d{10,13}$/.test(ts) ||
       !/^[a-f0-9]{64}$/i.test(hash)) return reply(401, "format");
-  const expected = createHmac("sha256", settings.secret).update(`id:${id.toLowerCase()};request-id:${requestId};ts:${ts};`).digest();
-  if (!timingSafeEqual(expected, Buffer.from(hash, "hex"))) return reply(401, "signature");
+  const received = Buffer.from(hash, "hex");
+  // Orders may arrive with the original case or the normalized alphanumeric ID.
+  const valid = [rawId, id.toLowerCase(), id].some(value => {
+    const manifest = "id:" + value + ";request-id:" + requestId + ";ts:" + ts + ";";
+    return timingSafeEqual(createHmac("sha256", settings.secret.trim()).update(manifest).digest(), received);
+  });
+  if (!valid) return reply(401, "signature");
 
   try {
     const response = await fetch(`${paymentApi}/v1/orders/${id}`, {
